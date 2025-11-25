@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retail Commander: v11.2 (Architect Expanded)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style type="text/tailwindcss">
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8fafc; 
+        }
+
+        /* --- UTILITIES --- */
+        .std-input { 
+            @apply h-8 text-xs border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none transition-all bg-white text-slate-700 px-2; 
+        }
+        
+        select.std-input { 
+            background-color: #ffffff !important; 
+            color: #334155 !important; 
+            -webkit-appearance: menulist; 
+            appearance: menulist; 
+        }
+
+        .custom-scroll::-webkit-scrollbar { 
+            width: 6px; 
+            height: 6px; 
+        }
+        .custom-scroll::-webkit-scrollbar-track { 
+            background: transparent; 
+        }
+        .custom-scroll::-webkit-scrollbar-thumb { 
+            background: #cbd5e1; 
+            border-radius: 3px; 
+        }
+
+        /* --- MINIMAL INPUTS (CLIPBOARD) --- */
+        .min-input { 
+            @apply border-b border-slate-200 text-center text-sm font-bold text-slate-600 focus:border-indigo-500 focus:outline-none bg-transparent placeholder-slate-300 transition-colors; 
+        }
+        .min-date { 
+            @apply text-[10px] font-mono font-bold text-slate-500 text-center bg-transparent border-none p-0 w-full cursor-pointer; 
+        }
+
+        /* --- GHOST INPUT WRAPPERS --- */
+        .ghost-wrapper { 
+            @apply relative w-full; 
+        }
+        .ghost-display { 
+            @apply block w-full text-center border-none bg-transparent focus:ring-0 p-0 cursor-pointer hover:text-indigo-600 pointer-events-none text-slate-600 font-bold text-[10px]; 
+        }
+        .ghost-input { 
+            @apply absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10; 
+        }
+        .ghost-icon { 
+            @apply absolute right-0 top-0.5 text-[10px] text-slate-300 pointer-events-none; 
+        }
+
+        /* --- CARD STYLES --- */
+        .std-card { 
+            @apply bg-white rounded shadow-sm border border-slate-200 p-3; 
+        }
+        .batch-card { 
+            @apply bg-white rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col; 
+        }
+        
+        .action-card { 
+            @apply bg-white rounded-lg border border-slate-200 shadow-sm transition-all overflow-hidden flex flex-col relative; 
+        }
+        .action-card.selected { 
+            @apply ring-2 ring-indigo-500 border-indigo-500 bg-indigo-50/10; 
+        }
+        
+        .card-header { 
+            @apply bg-slate-50 p-3 border-b border-slate-100 flex justify-between items-start; 
+        }
+        .card-body { 
+            @apply p-3 flex-grow space-y-3; 
+        }
+        .card-footer { 
+            @apply p-2 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-[10px]; 
+        }
+
+        /* --- PROGRESS BARS --- */
+        .progress-container { 
+            @apply flex justify-between text-[11px] font-black mb-1; 
+        }
+        .progress-bg { 
+            @apply w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-1 border border-slate-50; 
+        }
+        
+        /* Phase Colors */
+        .bar-nur { @apply h-full bg-lime-400; } 
+        .bar-veg { @apply h-full bg-blue-500; } 
+        .bar-flr { @apply h-full bg-pink-500; } 
+        .bar-dry { @apply h-full bg-orange-400; } 
+        .bar-cur { @apply h-full bg-purple-500; } 
+        .bar-rdy { @apply h-full bg-emerald-500 animate-pulse; }
+        
+        /* --- BADGES --- */
+        .badge-zone { 
+            @apply px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border; 
+        }
+        .badge-phase { 
+            @apply px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide border inline-block text-center min-w-[60px]; 
+        }
+        
+        /* --- GANTT CHART --- */
+        .gantt-table { 
+            border-collapse: separate; 
+            border-spacing: 0; 
+            width: max-content; 
+            min-width: 100%; 
+        }
+        .gantt-header-cell { 
+            @apply text-[9px] font-bold text-slate-400 text-center border-r border-b border-slate-200 h-8 w-12 min-w-[48px] bg-slate-50 sticky top-0 z-10 whitespace-nowrap overflow-hidden; 
+        }
+        .gantt-row { 
+            @apply border-b border-slate-100 h-8 hover:bg-slate-50 transition-colors; 
+        }
+        .gantt-label { 
+            @apply sticky left-0 bg-white z-30 border-r border-slate-200 px-3 py-1 w-48 min-w-[12rem] text-[11px] font-bold text-slate-700 shadow-sm; 
+        }
+        .gantt-cell { 
+            @apply h-8 w-12 min-w-[48px] p-0 relative border-r border-slate-50; 
+        } 
+        .g-block { 
+            @apply h-4 mt-2 w-full opacity-90 shadow-sm; 
+        } 
+        
+        .gb-nur { @apply bg-lime-400; } 
+        .gb-veg { @apply bg-blue-500; } 
+        .gb-flr { @apply bg-pink-500; } 
+        .gb-dry { @apply bg-orange-400; } 
+        .gb-cur { @apply bg-purple-500; } 
+        .gb-conflict { @apply bg-red-600 !important; }
+
+        /* --- TABLES --- */
+        .clip-table { 
+            @apply w-full border-collapse table-fixed; 
+        }
+        .clip-thead { 
+            @apply bg-white border-b-2 border-slate-100 sticky top-0 z-20; 
+        }
+        .clip-th { 
+            @apply text-left px-4 py-4 text-[10px] font-black text-slate-800 uppercase tracking-wide; 
+        }
+        .clip-tr { 
+            @apply bg-white border-b border-slate-50 transition-colors hover:bg-slate-50/80; 
+        }
+        .clip-td { 
+            @apply px-4 py-4 align-top; 
+        }
+        .check-cell { 
+            @apply w-10 text-center py-4 px-4 align-top; 
+        }
+        .chk-input { 
+            @apply w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600; 
+        }
+
+        /* --- INTERACTIVE BUTTONS --- */
+        .txt-btn { 
+            @apply text-[9px] font-black uppercase tracking-wider cursor-pointer transition-all px-2 py-1 rounded select-none; 
+        }
+        .txt-btn-active-water { 
+            @apply bg-blue-100 text-blue-600; 
+        }
+        .txt-btn-active-feed { 
+            @apply bg-pink-100 text-pink-600; 
+        }
+        .txt-btn-inactive { 
+            @apply text-slate-300 hover:text-slate-400; 
+        }
+
+        /* --- NAVIGATION TABS --- */
+        .nav-tab { 
+            @apply px-3 py-4 text-[10px] font-bold tracking-widest text-slate-400 hover:text-white transition-colors border-b-2 border-transparent whitespace-nowrap; 
+        }
+        .nav-tab.active { 
+            @apply text-white bg-slate-800 border-indigo-500; 
+        }
+
+        /* --- HQ TABS --- */
+        .hq-tab { 
+            @apply px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-indigo-600 border-b-2 border-transparent transition-colors; 
+        }
+        .hq-tab.active { 
+            @apply text-indigo-600 border-indigo-600 bg-white; 
+        }
+
+        .action-link { 
+            @apply text-[11px] font-bold text-slate-800 hover:text-indigo-600 flex items-center gap-1 cursor-pointer transition-colors select-none; 
+        }
+
+        /* --- MODAL COMPONENTS --- */
+        .modal-label { 
+            @apply block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5; 
+        }
+        .modal-input { 
+            @apply w-full border border-slate-200 rounded-md h-10 px-3 text-sm font-bold text-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all bg-white; 
+        }
+        .composite-input-group { 
+            @apply flex items-center border border-slate-200 rounded-md overflow-hidden h-10 bg-white; 
+        }
+        .comp-input { 
+            @apply w-1/2 h-full text-center text-sm font-bold text-slate-700 focus:bg-slate-50 outline-none border-r border-slate-100 last:border-0; 
+        }
+        
+        /* --- VIEW TOGGLES --- */
+        .view-toggle { 
+            @apply flex bg-slate-200 p-1 rounded-lg gap-1; 
+        }
+        .view-btn { 
+            @apply px-3 py-1.5 rounded-md text-[10px] font-bold text-slate-500 transition-all flex items-center gap-2 hover:bg-slate-50 hover:text-indigo-500; 
+        }
+        .view-btn.active { 
+            @apply bg-white text-indigo-600 shadow-sm pointer-events-none; 
+        }
+
+        /* --- BULK FOOTER --- */
+        .bulk-footer { 
+            @apply fixed bottom-0 left-0 right-0 bg-[#1e293b] text-white p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.2)] transform transition-transform duration-300 z-[60] flex justify-between items-center border-t border-slate-700; 
+        }
+        .bulk-footer.hidden-footer { 
+            @apply translate-y-full; 
+        }
+        .bulk-input { 
+            @apply bg-slate-800 border border-slate-600 rounded h-9 px-3 text-white text-center font-bold w-24 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none; 
+        }
+
+        /* --- TOAST NOTIFICATIONS --- */
+        .toast-container { 
+            @apply fixed bottom-20 left-1/2 -translate-x-1/2 z-[200] transition-all duration-300 opacity-0 pointer-events-none; 
+        }
+        .toast-container.active { 
+            @apply opacity-100 pointer-events-auto bottom-24; 
+        }
+        .toast { 
+            @apply bg-slate-800 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-4 border border-slate-700; 
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden font-sans text-xs">
+
+    <!-- HEADER START -->
+    <header class="bg-[#0f172a] text-white h-14 px-4 flex justify-between items-center shadow-lg z-50 shrink-0">
+        <div class="flex items-center gap-4 h-full">
+            <div class="flex flex-col justify-center mr-2">
+                <div class="text-emerald-400 font-black text-sm tracking-widest leading-none">RETAIL COMMANDER</div>
+                <div class="text-slate-500 text-[9px] font-mono mt-0.5">v11.2 (Architect Expanded)</div>
+            </div>
+            
+            <!-- NAVIGATION BAR -->
+            <div class="flex h-full items-end overflow-x-auto no-scrollbar">
+                <button id="navDash" class="nav-tab active" onclick="switchView('dashboard')">DASHBOARD</button>
+                <button id="navTime" class="nav-tab" onclick="switchView('timeline')">TIMELINE</button>
+                <button id="navClip" class="nav-tab" onclick="switchView('clipboard')">CLIPBOARD</button>
+                
+                <!-- Divider -->
+                <div class="w-px h-6 bg-slate-700 mb-3 mx-1"></div>
+                
+                <button id="navLock" class="nav-tab" onclick="switchView('locker')">LOCKER</button>
+                <button id="navChem" class="nav-tab" onclick="switchView('chemist')">CHEMIST</button>
+                <button id="navSubs" class="nav-tab" onclick="switchView('substrates')">SUBSTRATES</button>
+                
+                <!-- Divider -->
+                <div class="w-px h-6 bg-slate-700 mb-3 mx-1"></div>
+                
+                <button id="navHQ" class="nav-tab" onclick="switchView('hq')">HQ</button>
+            </div>
+        </div>
+        
+        <!-- HEADER METRICS -->
+        <div class="flex items-center gap-4">
+            <div class="text-right leading-tight hidden md:block">
+                <span class="text-[9px] text-slate-400 uppercase font-bold block mb-0.5">Est. Revenue</span>
+                <span class="font-mono font-bold text-emerald-400 text-lg">$<span id="kpiRevenue">0</span></span>
+            </div>
+            
+            <button onclick="openModal('batchModal')" class="bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-2 px-5 rounded text-[11px] shadow-lg flex items-center gap-2 transition-transform active:scale-95 tracking-wide uppercase"><i class="fa-solid fa-plus"></i> New Batch</button>
+        </div>
+    </header>
+    <!-- HEADER END -->
+
+    <main class="flex-grow overflow-hidden relative bg-white">
+        
+        <!-- 1. DASHBOARD VIEW -->
+        <div id="viewDashboard" class="h-full p-6 overflow-y-auto custom-scroll bg-slate-50/50">
+            <!-- KPI CARDS -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                <div class="std-card flex justify-between items-center border-l-4 border-indigo-500 shadow-sm">
+                    <div>
+                        <div class="text-slate-400 font-bold uppercase text-[10px] tracking-wider">Active Batches</div>
+                        <div class="text-3xl font-black text-indigo-600 mt-1" id="kpi_count">0</div>
+                    </div>
+                    <i class="fa-solid fa-layer-group text-indigo-100 text-3xl"></i>
+                </div>
+                <div class="std-card flex justify-between items-center border-l-4 border-emerald-500 shadow-sm">
+                    <div>
+                        <div class="text-slate-400 font-bold uppercase text-[10px] tracking-wider">Total Plants</div>
+                        <div class="text-3xl font-black text-emerald-600 mt-1" id="kpi_plants">0</div>
+                    </div>
+                    <i class="fa-solid fa-leaf text-emerald-100 text-3xl"></i>
+                </div>
+                <div class="std-card col-span-2 flex flex-col px-5 border-l-4 border-slate-400 overflow-hidden shadow-sm">
+                    <div class="text-[10px] font-bold uppercase text-slate-400 mb-2 tracking-wider">Facility Capacity</div>
+                    <div class="flex gap-2 h-full w-full pt-2" id="zone_stats_bars"></div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD CONTROLS -->
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Production Overview</h2>
+                <div class="view-toggle">
+                    <button id="btn_view_grid" class="view-btn active" onclick="setDashboardView('grid')"><i class="fa-solid fa-border-all"></i> Gallery</button>
+                    <button id="btn_view_list" class="view-btn" onclick="setDashboardView('list')"><i class="fa-solid fa-list-ul"></i> Audit</button>
+                    <button id="btn_view_facility" class="view-btn" onclick="setDashboardView('facility')"><i class="fa-solid fa-warehouse"></i> Facility</button>
+                </div>
+            </div>
+
+            <!-- MAIN BATCH CONTAINER -->
+            <div id="batchContainer"></div>
+        </div>
+
+        <!-- 2. TIMELINE VIEW -->
+        <div id="viewTimeline" class="h-full hidden flex-col bg-white">
+            <div class="h-12 border-b border-slate-200 flex justify-between items-center px-6 bg-white shrink-0 sticky top-0 z-40">
+                <div class="flex gap-4 text-[10px]">
+                    <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 bg-lime-400 rounded-sm"></div>Nursery</div>
+                    <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 bg-blue-500 rounded-sm"></div>Veg</div>
+                    <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 bg-pink-500 rounded-sm"></div>Flower</div>
+                    <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 bg-orange-400 rounded-sm"></div>Dry</div>
+                    <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 bg-purple-500 rounded-sm"></div>Cure</div>
+                </div>
+                <div class="flex bg-white rounded border border-slate-300 overflow-hidden">
+                    <button onclick="shiftTime(-4)" class="px-2 py-1 hover:bg-slate-100 border-r border-slate-200 text-slate-500"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button onclick="resetTime()" class="px-3 py-1 text-[10px] font-bold hover:bg-slate-50 text-slate-600">TODAY</button>
+                    <button onclick="shiftTime(4)" class="px-2 py-1 hover:bg-slate-100 border-l border-slate-200 text-slate-500"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="flex-grow overflow-auto custom-scroll relative" id="ganttContainer"></div>
+        </div>
+
+        <!-- 3. CLIPBOARD VIEW -->
+        <div id="viewClipboard" class="h-full hidden flex-col bg-white">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center shrink-0 bg-white">
+                <h2 class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Batch Operations</h2>
+                <div class="view-toggle">
+                    <button id="btn_clip_grid" class="view-btn" onclick="setClipboardView('grid')"><i class="fa-solid fa-border-all"></i> Gallery</button>
+                    <button id="btn_clip_list" class="view-btn active" onclick="setClipboardView('list')"><i class="fa-solid fa-list-ul"></i> Audit</button>
+                    <button id="btn_clip_facility" class="view-btn" onclick="setClipboardView('facility')"><i class="fa-solid fa-warehouse"></i> Facility</button>
+                </div>
+            </div>
+            
+            <div class="flex-grow overflow-y-auto custom-scroll relative p-6 bg-slate-50/50" id="clipboardList"></div>
+            
+            <!-- LEDGER FOOTER -->
+            <div class="h-16 bg-[#0f172a] text-white shrink-0 border-t border-slate-800 flex justify-between items-center px-8 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-30">
+                <div>
+                    <div class="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Daily Expense (Ledger)</div>
+                    <div class="text-2xl font-black text-red-400 leading-none mt-1">$<span id="total_daily_cost">0.00</span></div>
+                </div>
+                <div class="text-[11px] text-slate-500 italic">Costs are calculated and finalized upon logging.</div>
+            </div>
+        </div>
+
+        <!-- 4. LOCKER VIEW (INVENTORY) -->
+        <div id="viewLocker" class="h-full hidden flex-col bg-slate-50 p-8 overflow-y-auto custom-scroll">
+            <div class="max-w-5xl mx-auto w-full space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-black text-slate-700 uppercase tracking-tight">Inventory Locker</h2>
+                    <div class="text-[11px] text-slate-400">Manage raw materials and costs.</div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-4">
+                        <!-- INVENTORY FORM -->
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm sticky top-6">
+                            <div class="text-[10px] font-black text-indigo-500 uppercase mb-3 border-b border-indigo-50 pb-2" id="inv_form_title">Add Raw Material</div>
+                            <div class="space-y-4">
+                                <div><label class="modal-label">Item Name</label><input type="text" id="inv_name" class="std-input w-full" placeholder="e.g. Athena Core"></div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div><label class="modal-label">Size</label><input type="number" id="inv_size" class="std-input w-full text-center" placeholder="25"></div>
+                                    <div><label class="modal-label">Unit</label><select id="inv_unit" class="std-input w-full font-bold"><option value="lb">lb</option><option value="kg">kg</option><option value="gal">gal</option><option value="L">L</option></select></div>
+                                </div>
+                                <div><label class="modal-label">Cost ($)</label><input type="number" id="inv_cost" class="std-input w-full text-center" placeholder="120.00"></div>
+                                <div class="flex justify-end gap-2 pt-2">
+                                    <button onclick="cancelInventoryEdit()" id="inv_cancel_btn" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold h-9 px-4 rounded text-[10px] uppercase">CANCEL</button>
+                                    <button onclick="addInventoryItem()" id="inv_save_btn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold h-9 px-6 rounded text-[10px] uppercase shadow-md w-full">ADD ITEM</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-8">
+                        <!-- INVENTORY LIST -->
+                        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                            <table class="w-full text-left text-[11px]">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-[9px] font-black text-slate-500 uppercase">
+                                    <tr>
+                                        <th class="p-4">Item Name</th>
+                                        <th class="p-4 text-center">Pack Size</th>
+                                        <th class="p-4 text-right">Cost</th>
+                                        <th class="p-4 text-right">Unit Cost</th>
+                                        <th class="p-4 text-center w-20">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. CHEMIST VIEW (RECIPES) -->
+        <div id="viewChemist" class="h-full hidden flex-col bg-slate-50 p-8 overflow-y-auto custom-scroll">
+            <div class="max-w-5xl mx-auto w-full space-y-6">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-black text-slate-700 uppercase tracking-tight">The Chemist</h2>
+                    <div class="text-[11px] text-slate-400">Formulate nutrient recipes.</div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-5">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm sticky top-6">
+                            <div class="text-[10px] font-black text-pink-500 uppercase mb-4 border-b border-pink-50 pb-2">Recipe Lab</div>
+                            <div class="flex gap-3 mb-6 items-end">
+                                <div class="flex-grow"><label class="modal-label">Recipe Name</label><input type="text" id="rec_name" class="std-input w-full" placeholder="e.g. Veg A"></div>
+                                <div>
+                                    <button onclick="cancelRecipeEdit()" id="rec_cancel_btn" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold h-8 px-3 rounded text-[10px] uppercase mr-1">CANCEL</button>
+                                    <button onclick="saveRecipe()" id="rec_save_btn" class="bg-pink-500 hover:bg-pink-600 text-white font-bold h-8 px-5 rounded text-[10px] uppercase shadow-sm">SAVE</button>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 mb-4">
+                                <div class="text-[9px] font-bold text-slate-400 uppercase mb-2">Add Ingredient</div>
+                                <div class="flex gap-2 items-end">
+                                    <div class="flex-grow"><select id="rec_ing_select" class="std-input w-full"></select></div>
+                                    <div class="w-20"><input type="number" id="rec_ing_amt" class="std-input w-full text-center" placeholder="Qty"></div>
+                                    <div class="w-16"><select id="rec_ing_unit" class="std-input w-full"><option value="g">g</option><option value="ml">ml</option></select></div>
+                                    <button onclick="addIngredientToDraft()" class="bg-indigo-500 hover:bg-indigo-600 text-white h-8 px-3 rounded"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="border border-slate-200 rounded-lg overflow-hidden">
+                                <table class="w-full text-left text-[10px]">
+                                    <thead class="bg-slate-50 text-slate-500 font-bold">
+                                        <tr><th class="p-2 pl-3">Ingredient</th><th class="p-2 text-center">Dosage / Gal</th><th class="p-2 text-right pr-3">Action</th></tr>
+                                    </thead>
+                                    <tbody id="draftRecipeBody" class="divide-y divide-slate-100"><tr><td colspan="3" class="p-3 text-center text-slate-400 italic">No ingredients added.</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7">
+                        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                            <div class="p-4 bg-slate-50 border-b border-slate-200 font-bold text-[10px] text-slate-500 uppercase">Master Formulae</div>
+                            <table class="w-full text-left text-[11px]">
+                                <thead class="bg-white border-b border-slate-100 text-[9px] font-black text-slate-400 uppercase">
+                                    <tr><th class="p-4">Recipe Name</th><th class="p-4 text-center">Ingredients</th><th class="p-4 text-right">Est. Cost/Gal</th><th class="p-4 text-center w-24">Actions</th></tr>
+                                </thead>
+                                <tbody id="recipeTableBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. SUBSTRATES VIEW -->
+        <div id="viewSubstrates" class="h-full hidden flex-col bg-slate-50 p-8 overflow-y-auto custom-scroll">
+            <div class="max-w-2xl mx-auto w-full space-y-6">
+                <div>
+                    <h2 class="text-xl font-black text-slate-700 uppercase tracking-tight">Substrate & Potting</h2>
+                    <div class="text-[11px] text-slate-400">Define global cost drivers for pot mixing.</div>
+                </div>
+                <div class="bg-amber-50 p-6 rounded-xl border border-amber-200 shadow-sm">
+                    <div class="text-[10px] font-black text-amber-600 uppercase mb-4 border-b border-amber-200 pb-2">Substrate Costs (MXN)</div>
+                    <div class="grid grid-cols-2 gap-6 items-end">
+                        <div><label class="text-[9px] text-amber-800 block mb-1 font-bold">Coco Coir (300L Bag)</label><input id="sub_coco" value="900" class="std-input w-full" onchange="saveSettings()"></div>
+                        <div><label class="text-[9px] text-amber-800 block mb-1 font-bold">Perlite (100L Bag)</label><input id="sub_perl" value="600" class="std-input w-full" onchange="saveSettings()"></div>
+                        <div><label class="text-[9px] text-amber-800 block mb-1 font-bold">Worm Humus (20kg)</label><input id="sub_hum" value="400" class="std-input w-full" onchange="saveSettings()"></div>
+                        <div class="text-right p-2 bg-white rounded border border-amber-100">
+                            <div class="text-[9px] font-bold text-slate-400 uppercase">Est. 2 Gal Pot Cost</div>
+                            <div class="text-2xl font-black text-amber-600">$<span id="calc_pot_cost">0.00</span></div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-[10px] text-amber-700/50 italic text-right">Standard Mix: 60% Coco, 30% Perlite, 10% Humus.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. HQ VIEW (ARCHITECT + UTILITIES) -->
+        <div id="viewHQ" class="h-full hidden flex-col bg-slate-50 p-8 overflow-y-auto custom-scroll">
+            <div class="max-w-4xl mx-auto w-full space-y-6">
+                <div class="flex justify-between items-end border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-xl font-black text-slate-700 uppercase tracking-tight">Headquarters (HQ)</h2>
+                        <div class="text-[11px] text-slate-400">Admin controls, facilities, and utilities.</div>
+                    </div>
+                    <div class="flex gap-1 bg-slate-200 p-1 rounded-lg">
+                        <button class="hq-tab active" id="tab_hq_fac" onclick="switchHQTab('fac')">Facilities</button>
+                        <button class="hq-tab" id="tab_hq_gen" onclick="switchHQTab('gen')">Utilities</button>
+                        <button class="hq-tab" id="tab_hq_data" onclick="switchHQTab('data')">Data</button>
+                    </div>
+                </div>
+
+                <!-- HQ: FACILITIES / ARCHITECT (NEW ZONE CRUD) -->
+                <div id="hq_content_fac" class="space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-[10px] font-black text-slate-500 uppercase mb-4 border-b pb-2">Architect: Create / Edit Zone (Current Facility)</div>
+                        <div class="grid grid-cols-12 gap-4 items-end">
+                            <div class="col-span-4">
+                                <label class="modal-label">Zone Name</label>
+                                <input type="text" id="fac_name" class="std-input w-full" placeholder="e.g. Flower Room 1">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="modal-label">Type</label>
+                                <select id="fac_type" class="std-input w-full">
+                                    <option value="Room">Room</option>
+                                    <option value="Tent">Tent</option>
+                                    <option value="Outdoor">Outdoor</option>
+                                </select>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="modal-label">Max Cap</label>
+                                <input type="number" id="fac_cap" class="std-input w-full text-center" placeholder="0">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="modal-label">Lights</label>
+                                <input type="number" id="fac_lights" class="std-input w-full text-center" placeholder="0">
+                            </div>
+                            <div class="col-span-2">
+                                <button onclick="addZone()" id="fac_add_btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold h-8 rounded text-[10px] uppercase shadow-sm">ADD</button>
+                                <button onclick="cancelZoneEdit()" id="fac_cancel_btn" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold h-8 rounded text-[10px] uppercase shadow-sm hidden">CANCEL</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 mt-3 bg-slate-50 p-3 rounded border border-slate-100">
+                            <div><label class="text-[9px] text-slate-400 block mb-1">Length (ft)</label><input type="number" id="fac_dim_l" class="std-input w-full text-center" placeholder="L"></div>
+                            <div><label class="text-[9px] text-slate-400 block mb-1">Width (ft)</label><input type="number" id="fac_dim_w" class="std-input w-full text-center" placeholder="W"></div>
+                            <div><label class="text-[9px] text-slate-400 block mb-1">Height (ft)</label><input type="number" id="fac_dim_h" class="std-input w-full text-center" placeholder="H"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+                        <table class="w-full text-left text-[11px]">
+                            <thead class="bg-white border-b border-slate-100 text-[9px] font-black text-slate-400 uppercase">
+                                <tr>
+                                    <th class="p-4">Zone Name</th>
+                                    <th class="p-4 text-center">Type</th>
+                                    <th class="p-4 text-center">Dimensions</th>
+                                    <th class="p-4 text-center">Lights</th>
+                                    <th class="p-4 text-center">Capacity</th>
+                                    <th class="p-4 text-center">Status</th>
+                                    <th class="p-4 text-center w-20">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="facTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- HQ: UTILITIES -->
+                <div id="hq_content_gen" class="hidden space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                        <div class="text-[10px] font-black text-slate-400 uppercase mb-4 border-b pb-2">Global Cost Drivers</div>
+                        <div class="grid grid-cols-2 gap-6 mb-4">
+                            <div><label class="block text-[9px] font-bold text-slate-500 mb-1">Exchange Rate (MXN/USD)</label><input id="cfg_mxn" type="number" class="std-input w-full" value="19.1" onchange="saveSettings()"></div>
+                            <div><label class="block text-[9px] font-bold text-slate-500 mb-1">Water Cost (5G Jug MXN)</label><input id="cfg_jug" type="number" class="std-input w-full" value="15" onchange="saveSettings()"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-6">
+                             <div><label class="block text-[9px] font-bold text-slate-500 mb-1">Electricity (2Mo Avg MXN)</label><input id="cfg_elec" type="number" class="std-input w-full" value="6000" onchange="saveSettings()"></div>
+                            <div><label class="block text-[9px] font-bold text-slate-500 mb-1">Labor Rate ($/Hr)</label><input id="cfg_labor" type="number" class="std-input w-full" value="0" onchange="saveSettings()"></div>
+                        </div>
+                        <div class="mt-4 text-[10px] text-slate-400 italic text-right">Changes save automatically.</div>
+                    </div>
+                </div>
+
+                <!-- HQ: DATA -->
+                <div id="hq_content_data" class="hidden">
+                      <div class="bg-white p-8 rounded-xl border border-slate-200 flex flex-col gap-6 items-center justify-center text-center">
+                        <div class="p-4 bg-indigo-50 rounded-full text-indigo-600 mb-2"><i class="fa-solid fa-database text-3xl"></i></div>
+                        <div>
+                            <h3 class="font-black text-slate-700 text-sm uppercase tracking-widest">Data Management</h3>
+                            <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto">Backup your entire facility state or restore from a JSON file.</p>
+                        </div>
+                        <div class="flex gap-4 w-full max-w-md">
+                            <button onclick="exportData()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded shadow-lg text-xs uppercase tracking-wide transition-transform active:scale-95"><i class="fa-solid fa-download mr-2"></i> Backup Data</button>
+                            <button onclick="triggerImport()" class="flex-1 bg-white hover:bg-slate-50 text-indigo-600 border border-indigo-200 font-bold py-3 rounded shadow text-xs uppercase tracking-wide transition-transform active:scale-95"><i class="fa-solid fa-upload mr-2"></i> Restore Data</button>
+                            <input type="file" id="importFile" class="hidden" onchange="importData(this)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- GLOBAL TOAST -->
+    <div id="toastContainer" class="toast-container">
+        <div class="toast">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <div id="toastMessage" class="font-bold text-xs tracking-wide">Action Completed</div>
+            <button onclick="undoLastAction()" class="bg-white/20 hover:bg-white/30 px-3 py-1 rounded text-[10px] font-black uppercase transition-colors ml-2">UNDO</button>
+        </div>
+    </div>
+
+    <!-- BULK FOOTER (SLIDE UP) -->
+    <div id="bulkFooter" class="bulk-footer hidden-footer">
+        <div class="flex items-center gap-6">
+            <div class="bg-white/10 rounded-lg px-4 py-2 border border-white/10">
+                <div class="text-[10px] font-bold text-indigo-300 uppercase tracking-wider">Selected</div>
+                <div class="font-black text-xl text-white"><span id="bulk_count">0</span> <span class="text-xs font-normal text-slate-400">batches</span></div>
+            </div>
+            <div class="h-8 w-px bg-slate-700"></div>
+            <div class="flex items-center gap-4">
+                <div>
+                    <label class="block text-[9px] font-bold text-slate-400 uppercase mb-1 text-center">Total Gallons</label>
+                    <input type="number" id="bulk_vol" class="bulk-input" placeholder="Total Gal">
+                </div>
+                <div>
+                    <label class="block text-[9px] font-bold text-slate-400 uppercase mb-1 text-center">Total Mins</label>
+                    <input type="number" id="bulk_time" class="bulk-input" placeholder="Total Mins">
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="text-[10px] text-slate-400 italic mr-2">Action is spread by plant count.</div>
+            <button onclick="distributeBulkAction('water')" class="bg-blue-500 hover:bg-blue-400 text-white font-bold py-2 px-6 rounded shadow-lg transition-transform active:scale-95 text-xs tracking-wide uppercase">LOG WATER</button>
+            <button onclick="distributeBulkAction('feed')" class="bg-pink-500 hover:bg-pink-400 text-white font-bold py-2 px-6 rounded shadow-lg transition-transform active:scale-95 text-xs tracking-wide uppercase">LOG FEED</button>
+            <button onclick="clearSelection()" class="ml-4 text-slate-400 hover:text-white transition-colors"><i class="fa-solid fa-times text-lg"></i></button>
+        </div>
+    </div>
+
+    <!-- NEW BATCH MODAL -->
+    <div id="batchModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-sm hidden z-[200] flex justify-center items-center">
+        <div class="bg-white rounded-xl shadow-2xl w-[500px] overflow-hidden border border-slate-200">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-black text-slate-700 uppercase tracking-wide text-sm">New Batch Intake</h3>
+                <button onclick="closeModal('batchModal')" class="text-slate-400 hover:text-red-500"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div><label class="modal-label">Batch Name</label><input type="text" id="new_name" class="modal-input" placeholder="e.g. Run 42 - Gary Payton"></div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="modal-label">Source Type</label><select id="new_source" class="modal-input"><option value="clone">Clone (Cuts)</option><option value="seed">Seed</option></select></div>
+                    <div><label class="modal-label">Start Date</label><div class="ghost-wrapper"><input type="text" id="disp_new_date" class="modal-input text-center pointer-events-none" readonly><input type="date" id="new_date" class="ghost-input" onchange="newBatchIntakeLogic('start')"><i class="fa-solid fa-calendar-days ghost-icon right-2 top-2"></i></div></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="modal-label">Plant Count</label><input type="number" id="new_count" class="modal-input text-center text-blue-600 font-bold" placeholder="0"></div>
+                    <div><label class="modal-label">Zone</label><select id="new_zone" class="modal-input"></select></div>
+                </div>
+                <div><label class="modal-label">Seed/Clone Cost ($)</label><input type="number" id="new_cost" class="modal-input text-center" placeholder="0.00"></div>
+                <div class="hidden"><input id="new_ph_nur_w" value="2"><input id="new_ph_nur_d" value="0"><input id="new_ph_veg_w" value="4"><input id="new_ph_veg_d" value="0"><input id="new_ph_flr_w" value="8"><input id="new_ph_flr_d" value="0"><input id="new_ph_dry_w" value="2"><input id="new_ph_dry_d" value="0"></div>
+                <div class="pt-2 border-t border-slate-100 flex justify-end">
+                    <button onclick="saveBatch()" class="bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-2 px-6 rounded shadow-lg text-xs uppercase tracking-wide">CREATE BATCH</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden z-[300] flex justify-center items-center">
+        <div class="bg-white rounded-xl shadow-2xl w-[400px] overflow-hidden border border-red-200">
+            <div class="bg-red-50 px-6 py-4 border-b border-red-100 flex justify-between items-center">
+                <h3 class="font-black text-red-600 uppercase tracking-wide text-sm"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Confirm Deletion</h3>
+                <button onclick="closeModal('deleteModal')" class="text-red-300 hover:text-red-500"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="p-6">
+                <p class="text-[11px] text-slate-500 mb-4">This action cannot be undone. To confirm, please type the exact batch name below:</p>
+                <div class="bg-slate-50 p-2 rounded border border-slate-200 mb-4 text-center">
+                    <span id="del_target_name" class="font-black text-slate-700 select-all"></span>
+                </div>
+                <input type="text" id="del_confirm_input" class="std-input w-full text-center border-red-200 focus:ring-red-500" placeholder="Type name here...">
+                <div class="mt-4 flex justify-end gap-3">
+                    <button onclick="closeModal('deleteModal')" class="text-slate-400 font-bold text-[10px] uppercase hover:text-slate-600">Cancel</button>
+                    <button onclick="confirmDelete()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded text-[10px] uppercase shadow-md tracking-wide">Delete Batch</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BATCH DETAILS MODAL -->
+    <div id="detailsModal" class="fixed inset-0 bg-white/80 backdrop-blur-sm hidden z-[100] flex justify-center items-center transition-all">
+        <div class="bg-white rounded-2xl shadow-2xl w-[800px] max-h-[90vh] flex flex-col overflow-hidden border border-slate-100 ring-1 ring-slate-200/50">
+            <div class="bg-white px-8 py-6 flex justify-between items-start shrink-0">
+                <div>
+                    <h3 class="font-black text-slate-800 tracking-tight text-xl uppercase" id="det_title_header">BATCH NAME</h3>
+                    <div class="text-[11px] text-slate-400 font-mono mt-1 font-medium">ID: <span id="det_id_display"></span> <span id="det_generation" class="ml-2 text-indigo-500 bg-indigo-50 px-1.5 py-0.5 rounded font-bold"></span></div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="requestDelete(parseInt(document.getElementById('det_id').value))" class="text-slate-300 hover:text-red-500 transition-colors" title="Delete Batch"><i class="fa-solid fa-trash"></i></button>
+                    <div class="h-4 w-px bg-slate-200"></div>
+                    <button onclick="closeModal('detailsModal')" class="text-slate-300 hover:text-slate-500 transition-colors text-2xl leading-none">&times;</button>
+                </div>
+            </div>
+            <div class="flex-grow overflow-y-auto custom-scroll px-8 pb-8 space-y-8">
+                <div class="border border-slate-200 rounded-xl p-6 bg-white relative mt-2">
+                    <div class="absolute -top-3 left-6 bg-white px-2"><span class="text-[11px] font-black text-indigo-600 uppercase tracking-widest border-b-2 border-indigo-100 pb-0.5">Configuration</span></div>
+                    <div class="grid grid-cols-12 gap-6 mb-5 mt-2">
+                        <div class="col-span-8"><label class="modal-label">Batch Name</label><input type="text" id="det_name" class="modal-input"></div>
+                        <div class="col-span-4">
+                            <label class="modal-label">Start Date</label>
+                            <div class="ghost-wrapper">
+                                <input type="text" id="disp_det_date" class="modal-input text-center pointer-events-none" readonly>
+                                <input type="date" id="det_date" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" onchange="syncDate(this, 'disp_det_date'); manageBatchScheduleLogic('start')">
+                                <i class="fa-solid fa-calendar-days absolute right-3 top-3 text-slate-400 pointer-events-none text-xs z-0"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-12 gap-6 mb-6">
+                        <div class="col-span-8"><label class="modal-label">Zone</label><div class="relative"><select id="det_zone" class="modal-input appearance-none bg-white cursor-pointer"></select><i class="fa-solid fa-chevron-down absolute right-3 top-3 text-slate-400 pointer-events-none text-xs"></i></div></div>
+                        <div class="col-span-4"><label class="modal-label">Count / Cap</label><div class="flex items-center gap-2"><input type="number" id="det_count" class="modal-input text-center text-indigo-600 text-lg"><span class="text-xs text-slate-400 font-bold whitespace-nowrap">/ <span id="det_zone_cap">--</span></span></div></div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl border border-slate-100 p-6">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase mb-4 text-center tracking-widest">Phase Schedule</div>
+                        <div class="grid grid-cols-4 gap-4">
+                            <div class="flex flex-col">
+                                <label class="text-[10px] font-black text-lime-600 uppercase mb-2 text-center">NUR</label>
+                                <div class="composite-input-group mb-1"><input type="number" id="det_ph_nur_w" class="comp-input" placeholder="Wks" oninput="manageBatchScheduleLogic('dur')"><input type="number" id="det_ph_nur_d" class="comp-input" placeholder="Dys" oninput="manageBatchScheduleLogic('dur')"></div>
+                                <div id="det_total_nur" class="total-days-disp text-lime-600">-- Days</div>
+                                <div class="ghost-wrapper">
+                                    <input type="text" id="disp_det_date_nur_end" class="ghost-display" readonly>
+                                    <input type="date" id="det_date_nur_end" class="ghost-input" onchange="syncDate(this, 'disp_det_date_nur_end'); manageBatchScheduleLogic('date_nur')">
+                                    <i class="fa-solid fa-calendar-days ghost-icon"></i>
+                                </div>
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="text-[10px] font-black text-blue-600 uppercase mb-2 text-center">VEG</label>
+                                <div class="composite-input-group mb-1"><input type="number" id="det_ph_veg_w" class="comp-input text-blue-600" placeholder="Wks" oninput="manageBatchScheduleLogic('dur')"><input type="number" id="det_ph_veg_d" class="comp-input text-blue-600" placeholder="Dys" oninput="manageBatchScheduleLogic('dur')"></div>
+                                <div id="det_total_veg" class="total-days-disp text-blue-600">-- Days</div>
+                                <div class="ghost-wrapper">
+                                    <input type="text" id="disp_det_date_veg_end" class="ghost-display" readonly>
+                                    <input type="date" id="det_date_veg_end" class="ghost-input" onchange="syncDate(this, 'disp_det_date_veg_end'); manageBatchScheduleLogic('date_veg')">
+                                    <i class="fa-solid fa-calendar-days ghost-icon"></i>
+                                </div>
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="text-[10px] font-black text-pink-600 uppercase mb-2 text-center">FLR</label>
+                                <div class="composite-input-group mb-1"><input type="number" id="det_ph_flr_w" class="comp-input text-pink-600" placeholder="Wks" oninput="manageBatchScheduleLogic('dur')"><input type="number" id="det_ph_flr_d" class="comp-input text-pink-600" placeholder="Dys" oninput="manageBatchScheduleLogic('dur')"></div>
+                                <div id="det_total_flr" class="total-days-disp text-pink-600">-- Days</div>
+                                <div class="ghost-wrapper">
+                                    <input type="text" id="disp_det_date_flr_end" class="ghost-display" readonly>
+                                    <input type="date" id="det_date_flr_end" class="ghost-input" onchange="syncDate(this, 'disp_det_date_flr_end'); manageBatchScheduleLogic('date_flr')">
+                                    <i class="fa-solid fa-calendar-days ghost-icon"></i>
+                                </div>
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="text-[10px] font-black text-orange-500 uppercase mb-2 text-center">DRY</label>
+                                <div class="composite-input-group mb-1"><input type="number" id="det_ph_dry_w" class="comp-input" placeholder="Wks" oninput="manageBatchScheduleLogic('dur')"><input type="number" id="det_ph_dry_d" class="comp-input" placeholder="Dys" oninput="manageBatchScheduleLogic('dur')"></div>
+                                <div id="det_total_dry" class="total-days-disp text-orange-500">-- Days</div>
+                                <div class="ghost-wrapper">
+                                    <input type="text" id="disp_det_date_dry_end" class="ghost-display" readonly>
+                                    <input type="date" id="det_date_dry_end" class="ghost-input" onchange="syncDate(this, 'disp_det_date_dry_end'); manageBatchScheduleLogic('date_dry')">
+                                    <i class="fa-solid fa-calendar-days ghost-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end"><button onclick="updateBatch()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 px-6 rounded-lg shadow-lg shadow-indigo-200 text-xs transition-all tracking-wide uppercase hover:-translate-y-0.5">Update Configuration</button></div>
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="border border-red-100 bg-red-50/30 rounded-xl p-4 flex flex-col gap-3">
+                        <div class="text-[10px] font-black text-red-400 uppercase tracking-widest text-center">Cull Plants</div>
+                        <div class="flex gap-2"><input type="number" id="cull_amt" class="modal-input text-center text-red-600 h-9" placeholder="Qty"><button onclick="submitCull()" class="bg-red-500 hover:bg-red-600 text-white px-3 rounded-md font-bold text-[10px] uppercase shadow-sm">OK</button></div>
+                    </div>
+                    <div class="border border-blue-100 bg-blue-50/30 rounded-xl p-4 flex flex-col gap-3">
+                        <div class="text-[10px] font-black text-blue-500 uppercase tracking-widest text-center">Propagate / Move</div>
+                        <div class="space-y-2">
+                            <div class="flex gap-2">
+                                <input type="number" id="split_amt" class="modal-input text-center text-blue-600 h-9 w-1/2" placeholder="Qty">
+                                <div class="relative w-1/2">
+                                    <select id="split_action_select" class="modal-input h-9 text-[10px] appearance-none font-bold text-slate-700 bg-white" onchange="toggleSplitUI()">
+                                        <option value="move">Move (Split)</option>
+                                        <option value="clone">Take Clones</option>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down absolute right-2 top-3 text-slate-400 pointer-events-none text-[8px]"></i>
+                                </div>
+                            </div>
+                            <div class="relative"><select id="split_zone_select" class="modal-input h-9 text-[10px] appearance-none"></select><i class="fa-solid fa-chevron-down absolute right-2 top-3 text-slate-400 pointer-events-none text-[8px]"></i></div>
+                            <div class="relative" id="split_stage_wrapper">
+                                <select id="split_stage_select" class="modal-input h-9 text-[10px] appearance-none font-bold text-slate-600">
+                                    <option value="keep">Keep Current Stage</option>
+                                    <option value="flip_flower">Flip to Flower (Reset Day 1)</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-2 top-3 text-slate-400 pointer-events-none text-[8px]"></i>
+                            </div>
+                            <button onclick="processSplit()" class="bg-blue-500 hover:bg-blue-600 text-white w-full py-1.5 rounded-md font-bold text-[10px] uppercase shadow-sm" id="split_btn_text">Confirm Move</button>
+                        </div>
+                    </div>
+                    <div class="border border-emerald-100 bg-emerald-50/30 rounded-xl p-4 flex flex-col gap-3">
+                        <div class="text-[10px] font-black text-emerald-500 uppercase tracking-widest text-center">Harvest</div>
+                        <div class="flex gap-2"><input type="number" id="final_yield" class="modal-input text-center text-emerald-600 h-9" placeholder="Yield (g)"><button onclick="completeBatch()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-3 rounded-md font-bold text-[10px] uppercase shadow-sm">OK</button></div>
+                    </div>
+                </div>
+                <div><div class="text-[10px] font-black text-slate-400 uppercase mb-3 tracking-wider">Audit Log</div><div class="border border-slate-200 rounded-lg overflow-hidden"><table class="w-full text-[11px] text-left"><thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[9px]"><tr><th class="p-3 w-24">Date</th><th class="p-3 w-24">Action</th><th class="p-3">Description</th><th class="p-3 text-right w-20">Metric</th><th class="p-3 text-right w-24">Cost/Rev</th><th class="p-3 text-center w-10"></th></tr></thead><tbody id="historyRows" class="divide-y divide-slate-100 bg-white"></tbody></table></div></div>
+            </div>
+            <input type="hidden" id="det_id">
+        </div>
+    </div>
+
+    <script>
+        // --- 1. GLOBAL CONSTANTS & STATE ---
+        const PHASE_DEFAULTS = { 
+            'Nursery': { laborHrs: 0.5, waterLiters: 0.1 }, 
+            'Veg': { laborHrs: 2.0, waterLiters: 0.5 }, 
+            'Flower': { laborHrs: 1.0, waterLiters: 1.5 }, 
+            'Drying': { laborHrs: 2.0, waterLiters: 0 }, 
+            'Curing': { laborHrs: 1.0, waterLiters: 0 } 
+        };
+        const UNITS = { 'lb': 453.592, 'kg': 1000, 'gal': 3785.41, 'L': 1000, 'g': 1, 'ml': 1 };
+        
+        // PERSISTENT ZONE DATA
+        let ZONES = [ 
+            { id: 'z_clone', name: 'Clone Tent (2x4)', cap: 50, type: 'Tent', dims: {l:2, w:4, h:6}, lights: 1, active: true }, 
+            { id: 'z_mid', name: 'Mid Tent (2x6)', cap: 12, type: 'Tent', dims: {l:2, w:6, h:6}, lights: 2, active: true }, 
+            { id: 'z_big', name: 'Big Tent (4x4)', cap: 25, type: 'Tent', dims: {l:4, w:4, h:7}, lights: 2, active: true }, 
+            { id: 'z_dry', name: 'Drying Tent (4x2)', cap: 30, type: 'Tent', dims: {l:4, w:2, h:6}, lights: 0, active: true }, 
+            { id: 'z_jar', name: 'Curing Jars', cap: 999, type: 'Room', dims: {l:0, w:0, h:0}, lights: 0, active: true } 
+        ];
+        
+        let CONFIG = { 
+            mxn_rate: 19.1, 
+            water_jug_mxn: 15, 
+            recipes: [], 
+            substrate: { coco: 900, perl: 600, hum: 400 } 
+        };
+        
+        let INVENTORY = []; 
+        let STATS = { totalRevenue: 0 };
+        let COSTS = { waterPerL: 0, potCost: 0 }; 
+        let batches = [];
+        let timeOffset = -2; 
+        
+        // --- VIEW ENGINE STATE ---
+        let currentDashboardView = 'grid'; 
+        let currentClipboardView = 'list'; 
+        let currentListSort = { key: 'start', dir: 'desc' }; 
+        let currentListFilter = 'All';
+        let selectedBatchIds = new Set();
+
+        // --- STATES ---
+        let undoStack = [];
+        let deleteTargetId = null;
+        let currentHQTab = 'fac'; 
+        let currentDraftRecipe = { name: '', ingredients: [] };
+        let editingInventoryId = null;
+        let editingRecipeId = null;
+        let editingZoneId = null;
+
+        document.addEventListener('DOMContentLoaded', () => { init(); });
+
+        function formatDate(dateInput, includeYear = true) {
+            if (!dateInput) return '-';
+            const d = new Date(dateInput);
+            if (typeof dateInput === 'string' && dateInput.includes('-') && dateInput.length >= 10) {
+                const parts = dateInput.split('T')[0].split('-');
+                d.setFullYear(parts[0], parts[1]-1, parts[2]);
+                d.setHours(12,0,0,0);
+            }
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function syncDate(input, displayId) {
+            if (!input.value) return;
+            const d = new Date(input.value);
+            d.setMinutes(d.getMinutes() + d.getTimezoneOffset());
+            const fmt = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const disp = document.getElementById(displayId);
+            if(disp) disp.value = fmt;
+        }
+
+        function init() {
+            loadData(); 
+            
+            if (!Array.isArray(CONFIG.recipes)) { CONFIG.recipes = []; }
+
+            calculateCosts(); 
+            renderInventoryTable();
+            renderRecipeTable();
+            populateIngredientSelect();
+            
+            // Initial Zone Population
+            populateZoneSelects();
+            
+            if(document.getElementById('cfg_mxn')) document.getElementById('cfg_mxn').value = CONFIG.mxn_rate; 
+            if(document.getElementById('cfg_jug')) document.getElementById('cfg_jug').value = CONFIG.water_jug_mxn; 
+            if(CONFIG.labor_rate && document.getElementById('cfg_labor')) document.getElementById('cfg_labor').value = CONFIG.labor_rate;
+            
+            if(document.getElementById('sub_coco')) document.getElementById('sub_coco').value = CONFIG.substrate.coco; 
+            if(document.getElementById('sub_perl')) document.getElementById('sub_perl').value = CONFIG.substrate.perl; 
+            if(document.getElementById('sub_hum')) document.getElementById('sub_hum').value = CONFIG.substrate.hum; 
+            
+            document.getElementById('kpiRevenue').innerText = STATS.totalRevenue.toLocaleString();
+            
+            if(document.getElementById('new_date')) {
+                document.getElementById('new_date').valueAsDate = new Date();
+                newBatchIntakeLogic('start'); 
+            }
+            if(document.getElementById('new_source')) document.getElementById('new_source').addEventListener('change', updateDefaults);
+            
+            switchView('dashboard'); // Default View
+        }
+
+        function loadData() { 
+            const storedBatches = localStorage.getItem('rc_batches'); 
+            if (storedBatches) batches = JSON.parse(storedBatches); 
+            
+            const storedConfig = localStorage.getItem('rc_config'); 
+            if (storedConfig) CONFIG = JSON.parse(storedConfig); 
+            
+            const storedStats = localStorage.getItem('rc_stats'); 
+            if (storedStats) STATS = JSON.parse(storedStats); 
+            
+            const storedInv = localStorage.getItem('rc_inventory'); 
+            if (storedInv) INVENTORY = JSON.parse(storedInv);
+            
+            const storedZones = localStorage.getItem('rc_zones'); 
+            if (storedZones) ZONES = JSON.parse(storedZones);
+        }
+
+        function saveData() { 
+            localStorage.setItem('rc_batches', JSON.stringify(batches)); 
+            localStorage.setItem('rc_inventory', JSON.stringify(INVENTORY)); 
+            localStorage.setItem('rc_zones', JSON.stringify(ZONES));
+        }
+        
+        // --- MAIN NAVIGATION LOGIC ---
+        function switchView(viewName) { 
+            const views = ['viewDashboard', 'viewTimeline', 'viewClipboard', 'viewLocker', 'viewChemist', 'viewSubstrates', 'viewHQ']; 
+            const btns = ['navDash', 'navTime', 'navClip', 'navLock', 'navChem', 'navSubs', 'navHQ']; 
+            
+            views.forEach(v => {
+                const el = document.getElementById(v);
+                if(el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+            }); 
+            
+            btns.forEach(b => {
+                const el = document.getElementById(b);
+                if(el) el.classList.remove('active');
+            }); 
+            
+            let targetId = ''; let btnId = '';
+
+            if (viewName === 'dashboard') { targetId = 'viewDashboard'; btnId = 'navDash'; renderDashboard(); } 
+            else if (viewName === 'timeline') { targetId = 'viewTimeline'; btnId = 'navTime'; renderGantt(); } 
+            else if (viewName === 'clipboard') { targetId = 'viewClipboard'; btnId = 'navClip'; renderClipboard(); } 
+            else if (viewName === 'locker') { targetId = 'viewLocker'; btnId = 'navLock'; renderInventoryTable(); }
+            else if (viewName === 'chemist') { targetId = 'viewChemist'; btnId = 'navChem'; renderRecipeTable(); }
+            else if (viewName === 'substrates') { targetId = 'viewSubstrates'; btnId = 'navSubs'; calculateCosts(); }
+            else if (viewName === 'hq') { targetId = 'viewHQ'; btnId = 'navHQ'; switchHQTab(currentHQTab); }
+
+            const target = document.getElementById(targetId);
+            const btn = document.getElementById(btnId);
+
+            if (target) {
+                target.classList.remove('hidden');
+                if (viewName === 'timeline' || viewName === 'clipboard') target.classList.add('flex');
+            }
+            if (btn) btn.classList.add('active');
+        }
+
+        function switchHQTab(tab) {
+            currentHQTab = tab;
+            ['fac', 'gen', 'data'].forEach(t => {
+                const btn = document.getElementById(`tab_hq_${t}`);
+                const content = document.getElementById(`hq_content_${t}`);
+                if(btn) btn.classList.remove('active');
+                if(content) content.classList.add('hidden');
+            });
+            const targetBtn = document.getElementById(`tab_hq_${tab}`);
+            const targetContent = document.getElementById(`hq_content_${tab}`);
+            
+            if(targetBtn) targetBtn.classList.add('active');
+            if(targetContent) targetContent.classList.remove('hidden');
+            
+            if(tab === 'fac') renderZoneConfigTable();
+        }
+
+        // --- ZONE MANAGER LOGIC (ARCHITECT) ---
+        function addZone() {
+            const name = document.getElementById('fac_name').value;
+            const cap = parseInt(document.getElementById('fac_cap').value);
+            const type = document.getElementById('fac_type').value;
+            const lights = parseInt(document.getElementById('fac_lights').value) || 0;
+            const l = parseFloat(document.getElementById('fac_dim_l').value) || 0;
+            const w = parseFloat(document.getElementById('fac_dim_w').value) || 0;
+            const h = parseFloat(document.getElementById('fac_dim_h').value) || 0;
+
+            if(!name || !cap) return alert("Name and Capacity are required.");
+
+            if(editingZoneId) {
+                const idx = ZONES.findIndex(z => z.id === editingZoneId);
+                if(idx !== -1) {
+                    ZONES[idx].name = name;
+                    ZONES[idx].cap = cap;
+                    ZONES[idx].type = type;
+                    ZONES[idx].lights = lights;
+                    ZONES[idx].dims = {l, w, h};
+                }
+            } else {
+                const newZone = {
+                    id: 'z_' + Date.now(),
+                    name: name,
+                    cap: cap,
+                    type: type,
+                    lights: lights,
+                    dims: {l, w, h},
+                    active: true
+                };
+                ZONES.push(newZone);
+            }
+            
+            saveData(); // Persist changes
+            cancelZoneEdit();
+            renderZoneConfigTable();
+            populateZoneSelects(); // Refresh dropdowns globally
+        }
+
+        function editZone(id) {
+            const z = ZONES.find(z => z.id === id);
+            if(!z) return;
+            editingZoneId = id;
+            document.getElementById('fac_name').value = z.name;
+            document.getElementById('fac_cap').value = z.cap;
+            document.getElementById('fac_type').value = z.type;
+            document.getElementById('fac_lights').value = z.lights || 0;
+            document.getElementById('fac_dim_l').value = z.dims ? z.dims.l : 0;
+            document.getElementById('fac_dim_w').value = z.dims ? z.dims.w : 0;
+            document.getElementById('fac_dim_h').value = z.dims ? z.dims.h : 0;
+            
+            document.getElementById('fac_add_btn').innerText = "UPDATE ZONE";
+            document.getElementById('fac_add_btn').classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+            document.getElementById('fac_add_btn').classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+            document.getElementById('fac_cancel_btn').classList.remove('hidden');
+        }
+
+        function cancelZoneEdit() {
+            editingZoneId = null;
+            document.getElementById('fac_name').value = '';
+            document.getElementById('fac_cap').value = '';
+            document.getElementById('fac_lights').value = '';
+            document.getElementById('fac_dim_l').value = '';
+            document.getElementById('fac_dim_w').value = '';
+            document.getElementById('fac_dim_h').value = '';
+            
+            document.getElementById('fac_add_btn').innerText = "ADD";
+            document.getElementById('fac_add_btn').classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+            document.getElementById('fac_add_btn').classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+            document.getElementById('fac_cancel_btn').classList.add('hidden');
+        }
+
+        function toggleZoneStatus(id) {
+            const idx = ZONES.findIndex(z => z.id === id);
+            if(idx !== -1) {
+                ZONES[idx].active = !ZONES[idx].active;
+                saveData();
+                renderZoneConfigTable();
+                populateZoneSelects();
+            }
+        }
+
+        function deleteZone(id) {
+            if(!confirm("Delete this zone? Active batches will remain linked but show ID.")) return;
+            ZONES = ZONES.filter(z => z.id !== id);
+            if(editingZoneId === id) cancelZoneEdit();
+            saveData();
+            renderZoneConfigTable();
+            populateZoneSelects();
+        }
+
+        function renderZoneConfigTable() {
+            const tbody = document.getElementById('facTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            if(ZONES.length === 0) { 
+                tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">No zones in this facility. Add a room or tent to start.</td></tr>'; 
+                return; 
+            }
+            
+            ZONES.forEach(z => {
+                const dims = z.dims ? `${z.dims.l}x${z.dims.w}x${z.dims.h}` : '-';
+                const statusClass = z.active ? 'text-emerald-500' : 'text-amber-500';
+                const statusText = z.active ? 'ACTIVE' : 'MAINT';
+                const lights = z.lights || 0;
+                
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-4 font-bold text-slate-700">${z.name}</td>
+                        <td class="p-4 text-center text-slate-500 text-[10px] uppercase">${z.type}</td>
+                        <td class="p-4 text-center font-mono text-slate-600 text-[10px]">${dims}</td>
+                        <td class="p-4 text-center text-slate-600">${lights}</td>
+                        <td class="p-4 text-center font-bold text-blue-600">${z.cap}</td>
+                        <td class="p-4 text-center text-[9px] font-black ${statusClass}">${statusText}</td>
+                        <td class="p-4 text-center flex justify-center gap-2">
+                            <button onclick="toggleZoneStatus('${z.id}')" class="text-slate-300 hover:text-amber-500 transition-colors" title="Toggle Status"><i class="fa-solid fa-power-off"></i></button>
+                            <button onclick="editZone('${z.id}')" class="text-slate-300 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-pencil"></i></button>
+                            <button onclick="deleteZone('${z.id}')" class="text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function populateZoneSelects() {
+            const populate = (id, filterActive = true) => { 
+                const sel = document.getElementById(id); 
+                if(!sel) return; 
+                const currentVal = sel.value;
+                sel.innerHTML = ''; 
+                
+                ZONES.forEach(z => { 
+                    if (filterActive && !z.active && z.id !== currentVal) return;
+                    const opt = document.createElement('option'); 
+                    opt.value = z.id; 
+                    opt.innerText = z.name; 
+                    sel.appendChild(opt); 
+                });
+                
+                if(currentVal) sel.value = currentVal;
+            };
+            populate('new_zone'); 
+            populate('det_zone', false); 
+            populate('split_zone_select');
+        }
+
+        // --- RECIPE CHEMIST LOGIC ---
+        function populateIngredientSelect() {
+            const sel = document.getElementById('rec_ing_select');
+            if(!sel) return;
+            sel.innerHTML = '';
+            if(INVENTORY.length === 0) {
+                const opt = document.createElement('option');
+                opt.text = "No items in Inventory";
+                sel.appendChild(opt);
+                return;
+            }
+            INVENTORY.forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.text = item.name;
+                sel.appendChild(opt);
+            });
+        }
+
+        function addIngredientToDraft() {
+            const itemId = parseInt(document.getElementById('rec_ing_select').value);
+            const amt = parseFloat(document.getElementById('rec_ing_amt').value);
+            const unit = document.getElementById('rec_ing_unit').value;
+            if(!itemId || !amt) return alert("Select item and quantity");
+            const item = INVENTORY.find(i => i.id === itemId);
+            if(!item) return;
+            currentDraftRecipe.ingredients.push({ itemId, name: item.name, amount: amt, unit });
+            renderDraftRecipe();
+            document.getElementById('rec_ing_amt').value = '';
+        }
+
+        function renderDraftRecipe() {
+            const tbody = document.getElementById('draftRecipeBody');
+            tbody.innerHTML = '';
+            if(currentDraftRecipe.ingredients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" class="p-3 text-center text-slate-400 italic">No ingredients added.</td></tr>';
+                return;
+            }
+            currentDraftRecipe.ingredients.forEach((ing, idx) => {
+                tbody.innerHTML += `<tr class="border-b border-slate-50 last:border-0"><td class="p-2 pl-3 text-slate-700">${ing.name}</td><td class="p-2 text-center text-slate-600 font-bold">${ing.amount} ${ing.unit}</td><td class="p-2 text-right pr-3"><button onclick="removeDraftIng(${idx})" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-times"></i></button></td></tr>`;
+            });
+        }
+
+        function removeDraftIng(idx) { 
+            currentDraftRecipe.ingredients.splice(idx, 1); 
+            renderDraftRecipe(); 
+        }
+
+        function saveRecipe() {
+            const name = document.getElementById('rec_name').value;
+            if(!name) return alert("Recipe Name Required");
+            if(currentDraftRecipe.ingredients.length === 0) return alert("Add ingredients first");
+            if (editingRecipeId) {
+                const idx = CONFIG.recipes.findIndex(r => r.id === editingRecipeId);
+                if (idx !== -1) { CONFIG.recipes[idx].name = name; CONFIG.recipes[idx].ingredients = [...currentDraftRecipe.ingredients]; }
+            } else {
+                const recipe = { id: 'rec_' + Date.now(), name: name, ingredients: [...currentDraftRecipe.ingredients] };
+                CONFIG.recipes.push(recipe);
+            }
+            saveSettings(); 
+            cancelRecipeEdit();
+        }
+
+        function editRecipe(id) {
+            const r = CONFIG.recipes.find(rec => rec.id === id);
+            if (!r) return;
+            editingRecipeId = id;
+            document.getElementById('rec_name').value = r.name;
+            currentDraftRecipe = { name: r.name, ingredients: JSON.parse(JSON.stringify(r.ingredients || [])) };
+            renderDraftRecipe();
+            document.getElementById('rec_save_btn').innerText = "UPDATE";
+            document.getElementById('rec_save_btn').classList.remove('bg-pink-500', 'hover:bg-pink-600');
+            document.getElementById('rec_save_btn').classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+            document.getElementById('rec_cancel_btn').classList.remove('hidden');
+        }
+
+        function cancelRecipeEdit() {
+            editingRecipeId = null;
+            document.getElementById('rec_name').value = '';
+            currentDraftRecipe = { name: '', ingredients: [] };
+            renderDraftRecipe();
+            document.getElementById('rec_save_btn').innerText = "SAVE";
+            document.getElementById('rec_save_btn').classList.add('bg-pink-500', 'hover:bg-pink-600');
+            document.getElementById('rec_save_btn').classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+            document.getElementById('rec_cancel_btn').classList.add('hidden');
+        }
+
+        function deleteRecipe(id) {
+            if(!confirm("Delete this recipe?")) return;
+            CONFIG.recipes = CONFIG.recipes.filter(r => r.id !== id);
+            if(editingRecipeId === id) cancelRecipeEdit();
+            saveSettings();
+        }
+
+        function getRecipeCost(recipe) {
+            if (!recipe || !recipe.ingredients) return 0; 
+            let ingredientsCostPerGal = 0;
+            recipe.ingredients.forEach(ing => {
+                const item = INVENTORY.find(i => i.id === ing.itemId);
+                if(item) {
+                    const invFactor = UNITS[item.unit] || 1; 
+                    const totalBaseUnitsInPack = item.size * invFactor;
+                    const costPerBaseUnit = item.cost / totalBaseUnitsInPack;
+                    const dosageCost = ing.amount * costPerBaseUnit;
+                    ingredientsCostPerGal += dosageCost;
+                }
+            });
+            const waterCostPerGal = COSTS.waterPerL * 3.785;
+            return (ingredientsCostPerGal + waterCostPerGal) / 3.785;
+        }
+
+        function renderRecipeTable() {
+            const tbody = document.getElementById('recipeTableBody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            if(CONFIG.recipes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">No recipes created.</td></tr>';
+                return;
+            }
+            CONFIG.recipes.forEach(r => {
+                const costPerL = getRecipeCost(r);
+                const costPerGal = costPerL * 3.785;
+                const ingCount = r.ingredients ? r.ingredients.length : 0;
+                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="p-3 font-bold text-slate-700">${r.name}</td><td class="p-3 text-center text-slate-500">${ingCount} items</td><td class="p-3 text-right font-mono text-pink-600 font-bold">$${costPerGal.toFixed(2)}</td><td class="p-3 text-center flex justify-center gap-2"><button onclick="editRecipe('${r.id}')" class="text-slate-300 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-pencil"></i></button><button onclick="deleteRecipe('${r.id}')" class="text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+            });
+        }
+
+        // --- INVENTORY LOGIC ---
+        function addInventoryItem() {
+            const name = document.getElementById('inv_name').value;
+            const size = parseFloat(document.getElementById('inv_size').value);
+            const unit = document.getElementById('inv_unit').value;
+            const cost = parseFloat(document.getElementById('inv_cost').value);
+            if(!name || !size || !cost) return alert("Please fill all fields");
+            if (editingInventoryId) {
+                const idx = INVENTORY.findIndex(i => i.id === editingInventoryId);
+                if(idx !== -1) { INVENTORY[idx].name = name; INVENTORY[idx].size = size; INVENTORY[idx].unit = unit; INVENTORY[idx].cost = cost; }
+            } else {
+                const item = { id: Date.now(), name, size, unit, cost };
+                INVENTORY.push(item);
+            }
+            saveData(); renderInventoryTable(); populateIngredientSelect(); cancelInventoryEdit(); 
+        }
+
+        function editInventoryItem(id) {
+            const item = INVENTORY.find(i => i.id === id); if(!item) return;
+            editingInventoryId = id;
+            document.getElementById('inv_name').value = item.name;
+            document.getElementById('inv_size').value = item.size;
+            document.getElementById('inv_unit').value = item.unit;
+            document.getElementById('inv_cost').value = item.cost;
+            document.getElementById('inv_form_title').innerText = "Update Material";
+            document.getElementById('inv_save_btn').innerText = "UPDATE ITEM";
+            document.getElementById('inv_save_btn').classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+            document.getElementById('inv_save_btn').classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+            document.getElementById('inv_cancel_btn').classList.remove('hidden');
+        }
+
+        function cancelInventoryEdit() {
+            editingInventoryId = null;
+            document.getElementById('inv_name').value = '';
+            document.getElementById('inv_size').value = '';
+            document.getElementById('inv_cost').value = '';
+            document.getElementById('inv_form_title').innerText = "Add Raw Material";
+            document.getElementById('inv_save_btn').innerText = "ADD ITEM";
+            document.getElementById('inv_save_btn').classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+            document.getElementById('inv_save_btn').classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+            document.getElementById('inv_cancel_btn').classList.add('hidden');
+        }
+
+        function deleteInventoryItem(id) {
+            if(!confirm("Remove item from inventory?")) return;
+            INVENTORY = INVENTORY.filter(i => i.id !== id);
+            if(editingInventoryId === id) cancelInventoryEdit();
+            saveData(); renderInventoryTable(); populateIngredientSelect();
+        }
+
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryTableBody'); if(!tbody) return; tbody.innerHTML = '';
+            if(INVENTORY.length === 0) { tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">No items in locker.</td></tr>'; return; }
+            INVENTORY.forEach(item => {
+                const factor = UNITS[item.unit] || 1;
+                const unitCost = item.cost / (item.size * factor);
+                const displayUnit = (item.unit === 'gal' || item.unit === 'L') ? 'ml' : 'g';
+                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="p-3 font-bold text-slate-700">${item.name}</td><td class="p-3 text-center text-slate-500">${item.size} ${item.unit}</td><td class="p-3 text-right font-mono text-slate-600">$${item.cost.toFixed(2)}</td><td class="p-3 text-right font-mono text-indigo-600 font-bold">$${unitCost.toFixed(4)} /${displayUnit}</td><td class="p-3 text-center flex justify-center gap-2"><button onclick="editInventoryItem(${item.id})" class="text-slate-300 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-pencil"></i></button><button onclick="deleteInventoryItem(${item.id})" class="text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+            });
+        }
+
+        // --- DATA IMPORT/EXPORT ---
+        function exportData() {
+            // Include ZONES in backup
+            const db = { batches, config: CONFIG, stats: STATS, inventory: INVENTORY, zones: ZONES, version: '11.2' };
+            const blob = new Blob([JSON.stringify(db, null, 2)], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = `retail_commander_backup_${new Date().toISOString().split('T')[0]}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+        }
+
+        function triggerImport() { document.getElementById('importFile').click(); }
+
+        function importData(input) {
+            const file = input.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    if(e.target.result.trim().length === 0) throw new Error("Empty file");
+                    const db = JSON.parse(e.target.result);
+                    if (db.batches && db.config) {
+                        batches = db.batches;
+                        CONFIG = db.config;
+                        STATS = db.stats || { totalRevenue: 0 };
+                        INVENTORY = db.inventory || [];
+                        if(db.zones) ZONES = db.zones; // Load zones if present in backup
+                        saveData(); saveSettings(); 
+                        alert("Database restored successfully.");
+                        init(); // Refresh App
+                    } else { alert("Invalid backup file structure."); }
+                } catch(err) { alert("Error parsing file: " + err.message); }
+                finally { input.value = ''; } 
+            };
+            reader.readAsText(file);
+        }
+
+        function requestDelete(id) {
+            const b = batches.find(bat => bat.id === id); if(!b) return;
+            deleteTargetId = id; document.getElementById('del_target_name').innerText = b.name; document.getElementById('del_confirm_input').value = ''; openModal('deleteModal');
+        }
+
+        function confirmDelete() {
+            const input = document.getElementById('del_confirm_input').value; const b = batches.find(bat => bat.id === deleteTargetId); if(!b) return;
+            if (input === b.name) { batches = batches.filter(bat => bat.id !== deleteTargetId); saveData(); closeModal('deleteModal'); closeModal('detailsModal'); renderDashboard(); } else { alert("Name does not match. Deletion cancelled."); }
+        }
+
+        function showToast(msg, undoCb) {
+            const container = document.getElementById('toastContainer'); const msgEl = document.getElementById('toastMessage'); msgEl.innerText = msg; container.classList.add('active');
+            window.undoLastAction = () => { undoCb(); container.classList.remove('active'); }; setTimeout(() => { container.classList.remove('active'); }, 5000);
+        }
+
+        function undoLastAction() { const container = document.getElementById('toastContainer'); if(container) container.classList.remove('active'); }
+
+        function toggleSelect(id) { if (selectedBatchIds.has(id)) selectedBatchIds.delete(id); else selectedBatchIds.add(id); updateBulkUI(); renderClipboard(); }
+        function toggleSelectAll() { const activeBatches = batches.filter(b => b.status !== 'Complete'); const allSelected = activeBatches.every(b => selectedBatchIds.has(b.id)); if (allSelected) selectedBatchIds.clear(); else activeBatches.forEach(b => selectedBatchIds.add(b.id)); updateBulkUI(); renderClipboard(); }
+        function clearSelection() { selectedBatchIds.clear(); updateBulkUI(); renderClipboard(); }
+        
+        function updateBulkUI() {
+            const footer = document.getElementById('bulkFooter'); document.getElementById('bulk_count').innerText = selectedBatchIds.size;
+            document.querySelectorAll('.chk-input').forEach(chk => { const id = parseInt(chk.dataset.id); chk.checked = selectedBatchIds.has(id); });
+            if (selectedBatchIds.size > 0) footer.classList.remove('hidden-footer'); else footer.classList.add('hidden-footer');
+        }
+
+        function distributeBulkAction(type) {
+            const totalVol = parseFloat(document.getElementById('bulk_vol').value) || 0; const totalTime = parseFloat(document.getElementById('bulk_time').value) || 0;
+            if (totalVol === 0 && totalTime === 0) return alert("Please enter Total Gallons or Total Minutes.");
+            const selectedBatches = batches.filter(b => selectedBatchIds.has(b.id)); const totalPlants = selectedBatches.reduce((sum, b) => sum + b.count, 0);
+            if (totalPlants === 0) return;
+            const previousState = JSON.parse(JSON.stringify(selectedBatches)); undoStack.push(previousState);
+            const volPerPlant = totalVol / totalPlants; const timePerPlant = totalTime / totalPlants; const dateVal = new Date().toISOString();
+            selectedBatches.forEach(b => {
+                const batchVol = volPerPlant * b.count; const batchTime = timePerPlant * b.count; const volLiters = batchVol * 3.78541;
+                let cost = 0; let logNote = type === 'water' ? "Water" : "Feed (Bulk)";
+                if (type === 'water') { cost = volLiters * COSTS.waterPerL; } else { cost = volLiters * COSTS.waterPerL; }
+                b.history.push({ date: dateVal, action: 'Work', note: `${logNote}`, metric: `${batchVol.toFixed(1)}g / ${batchTime.toFixed(0)}m`, change: `-$${cost.toFixed(2)}` }); b.actionState = type; 
+            });
+            saveData(); clearSelection(); document.getElementById('bulk_vol').value = ''; document.getElementById('bulk_time').value = ''; renderClipboard();
+            showToast(`Logged ${type} for ${selectedBatches.length} batches.`, performUndo);
+        }
+
+        function performUndo() { const previousState = undoStack.pop(); if(!previousState) return; previousState.forEach(oldBatch => { const idx = batches.findIndex(b => b.id === oldBatch.id); if(idx !== -1) batches[idx] = oldBatch; }); saveData(); renderClipboard(); alert("Undo successful."); }
+
+        function setClipboardView(view) {
+            currentClipboardView = view;
+            ['grid', 'list', 'facility'].forEach(v => { const btn = document.getElementById(`btn_clip_${v}`); if(v === currentClipboardView) btn.classList.add('active'); else btn.classList.remove('active'); });
+            renderClipboard();
+        }
+
+        function renderClipboard() {
+            const container = document.getElementById('clipboardList'); if(!container) return; container.innerHTML = '';
+            const activeBatches = batches.filter(b => b.status !== 'Complete');
+            if(currentClipboardView === 'list') { container.className = "flex-grow overflow-y-auto custom-scroll relative p-0"; renderClipboardList(container, activeBatches); } 
+            else if (currentClipboardView === 'grid') { container.className = "flex-grow overflow-y-auto custom-scroll relative p-6 bg-slate-50/50 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 align-start content-start"; renderClipboardGrid(container, activeBatches); } 
+            else if (currentClipboardView === 'facility') { container.className = "flex-grow overflow-y-auto custom-scroll relative p-6 bg-slate-50/50 space-y-8"; renderClipboardFacility(container, activeBatches); }
+            updateBulkUI();
+        }
+
+        function createClipboardCard(b) {
+            const r = calcBatchProgress(b); const isWater = b.actionState === 'water'; const btnWaterClass = isWater ? 'txt-btn-active-water' : 'txt-btn-inactive'; const btnFeedClass = !isWater ? 'txt-btn-active-feed' : 'txt-btn-inactive'; const isChecked = selectedBatchIds.has(b.id); const selectedClass = isChecked ? 'selected' : ''; const todayStr = new Date().toISOString().split('T')[0]; const todayFmt = formatDate(todayStr); const zoneName = ZONES.find(z => z.id === b.zone)?.name.split(' ')[0] || b.zone;
+            let actionUI = ''; if (isWater) { actionUI = `<div class="text-[10px] text-blue-400 font-bold uppercase text-center mb-1 tracking-wider">Log Water Only</div>`; } 
+            else { let options = ''; CONFIG.recipes.forEach(rec => { options += `<option value="${rec.id}">${rec.name}</option>`; }); actionUI = `<div class="mb-2"><select id="clip_recipe_${b.id}" class="std-input w-full h-7 text-[10px] font-bold text-pink-600 text-center bg-pink-50 border-pink-200">${options}</select></div>`; }
+            const div = document.createElement('div'); div.className = `action-card ${selectedClass}`;
+            div.innerHTML = `<div class="card-header flex gap-3 items-start relative"><div class="pt-0.5 shrink-0"><input type="checkbox" class="chk-input" data-id="${b.id}" onclick="toggleSelect(${b.id})" ${isChecked ? 'checked' : ''}></div><div class="flex-grow min-w-0"><div class="text-[13px] font-black text-slate-700 uppercase truncate w-full" title="${b.name}">${b.name}</div><div class="text-[9px] text-slate-400 font-mono mt-0.5">ID: #${b.id}</div></div><div class="text-right shrink-0 pl-2"><div class="text-2xl font-black text-indigo-600 leading-none">${b.count}</div><div class="text-[8px] font-bold text-slate-400 uppercase">Plants</div></div><button onclick="openDetails(${b.id})" class="absolute right-0 top-0 p-2 text-slate-300 hover:text-indigo-600 transition-colors z-20"><i class="fa-solid fa-cog text-xs"></i></button></div><div class="card-body"><div class="flex justify-between items-center"><span class="badge-zone bg-slate-100 text-slate-600 border-slate-200"><i class="fa-solid fa-location-dot mr-1"></i> ${zoneName}</span><span class="text-[10px] font-bold uppercase text-slate-400">${r.phase}</span></div><div class="border-t border-slate-100 pt-2 mt-1"><div class="flex justify-center mb-2"><div class="relative w-32 group"><input type="text" id="disp_clip_date_${b.id}" class="min-date pointer-events-none text-xs" value="${todayFmt}" readonly><input type="date" id="clip_date_${b.id}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" value="${todayStr}" onchange="syncDate(this, 'disp_clip_date_${b.id}')"><i class="fa-solid fa-calendar-days absolute right-0 top-0.5 text-slate-300 pointer-events-none text-[10px] group-hover:text-indigo-500 transition-colors"></i></div></div><div class="flex justify-center gap-4 mb-3"><div onclick="setClipAction(${b.id}, 'water')" class="txt-btn ${btnWaterClass} border border-transparent hover:border-blue-100">WATER</div><div onclick="setClipAction(${b.id}, 'feed')" class="txt-btn ${btnFeedClass} border border-transparent hover:border-pink-100">FEED</div></div>${actionUI}<div class="flex gap-2"><input type="number" id="clip_vol_${b.id}" class="modal-input h-8 text-center text-xs" placeholder="Gal"><input type="number" id="clip_time_${b.id}" class="modal-input h-8 text-center text-xs" placeholder="Mins"></div></div></div><div class="p-2 bg-slate-50 border-t border-slate-100"><button onclick="commitWork(${b.id})" class="w-full bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 font-black py-1.5 rounded border border-slate-200 hover:border-indigo-200 text-[10px] transition-all shadow-sm uppercase tracking-wide flex justify-center items-center gap-2">Log Entry <i class="fa-solid fa-check"></i></button></div>`;
+            return div;
+        }
+
+        function renderClipboardGrid(container, batchList) { batchList.forEach(b => { container.appendChild(createClipboardCard(b)); }); }
+
+        function renderClipboardFacility(container, batchList) {
+            ZONES.forEach(zone => {
+                const zoneBatches = batchList.filter(b => b.zone === zone.id); const currentCount = zoneBatches.reduce((sum, b) => sum + b.count, 0); const capPct = Math.min(100, (currentCount / zone.cap) * 100); let barColor = 'bg-emerald-400'; if(capPct > 50) barColor = 'bg-yellow-400'; if(capPct > 90) barColor = 'bg-red-500';
+                const section = document.createElement('div'); section.className = "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden";
+                let html = `<div class="bg-slate-50 p-4 border-b border-slate-100 flex justify-between items-center"><div><div class="font-black text-slate-700 text-sm uppercase tracking-wider">${zone.name}</div><div class="text-[10px] text-slate-400 mt-0.5 font-mono">ID: ${zone.id}</div></div><div class="w-48 text-right"><div class="text-[10px] font-bold text-slate-500 mb-1 uppercase">Capacity: ${currentCount} / ${zone.cap}</div><div class="h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width: ${capPct}%"></div></div></div></div><div class="p-4 bg-slate-50/50 min-h-[140px]">`;
+                if (zoneBatches.length === 0) { html += `<div class="h-full flex flex-col justify-center items-center text-slate-300 py-8 italic text-xs"><i class="fa-solid fa-wind text-2xl mb-2 opacity-50"></i>Zone Empty</div>`; } else { html += `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="clip_zone_content_${zone.id}"></div>`; }
+                html += `</div>`; section.innerHTML = html; container.appendChild(section);
+                if(zoneBatches.length > 0) { const grid = section.querySelector(`#clip_zone_content_${zone.id}`); zoneBatches.forEach(b => { grid.appendChild(createClipboardCard(b)); }); }
+            });
+        }
+
+        function renderClipboardList(container, batchList) {
+            let table = `<table class="clip-table"><thead class="clip-thead"><tr><th class="w-10 text-center py-4"><input type="checkbox" class="chk-input" onclick="toggleSelectAll()"></th><th class="clip-th w-[20%]">BATCH NAME</th><th class="clip-th w-[10%]">ZONE</th><th class="clip-th w-[8%] text-center">COUNT</th><th class="clip-th w-[8%] text-center">STAGE</th><th class="clip-th w-[15%]">POT INFO</th><th class="clip-th w-[25%] text-center">LOG INPUTS</th><th class="clip-th w-[14%] text-left">ACTION</th></tr></thead><tbody>`;
+            if (batchList.length === 0) { table += `<tr><td colspan="8" class="p-8 text-center text-slate-400 italic">No active batches to display.</td></tr>`; }
+            batchList.forEach(b => {
+                const r = calcBatchProgress(b); const isWater = b.actionState === 'water'; const btnWaterClass = isWater ? 'txt-btn-active-water' : 'txt-btn-inactive'; const btnFeedClass = !isWater ? 'txt-btn-active-feed' : 'txt-btn-inactive'; const isChecked = selectedBatchIds.has(b.id) ? 'checked' : ''; const todayStr = new Date().toISOString().split('T')[0]; const todayFmt = formatDate(todayStr); const zoneName = ZONES.find(z => z.id === b.zone)?.name.split(' ')[0] || b.zone;
+                let actionUI = ''; if (isWater) { actionUI = `<div class="text-[9px] text-blue-400 font-bold uppercase text-center mb-1">Water Only</div>`; } 
+                else { let options = ''; CONFIG.recipes.forEach(rec => { options += `<option value="${rec.id}">${rec.name}</option>`; }); actionUI = `<div class="mb-1 px-4"><select id="clip_recipe_${b.id}" class="std-input w-full h-6 text-[9px] font-bold text-pink-600 text-center bg-pink-50 border-pink-200">${options}</select></div>`; }
+                table += `<tr class="clip-tr group"><td class="check-cell"><input type="checkbox" class="chk-input" data-id="${b.id}" onclick="toggleSelect(${b.id})" ${isChecked}></td><td class="clip-td"><div class="font-black text-sm text-slate-800">${b.name}</div><div class="text-[9px] font-mono text-slate-300 mt-0.5 select-all">ID: ${b.id}</div></td><td class="clip-td pt-5"><span class="text-xs font-medium text-slate-600">${zoneName.replace('z_','')}</span></td><td class="clip-td pt-5 text-center"><div class="font-black text-xl text-blue-600">${b.count}</div></td><td class="clip-td pt-6 text-center"><span class="text-[11px] font-medium text-slate-500">${r.phase}</span></td><td class="clip-td pt-4"><div class="text-[10px] text-slate-500 font-medium">Start: ${formatDate(b.start)}</div><div class="italic text-[10px] text-slate-400 mt-0.5">2 Gal Pot</div></td><td class="clip-td"><div class="flex flex-col items-center"><div class="mb-2 relative group-hover:text-indigo-500 text-slate-400 transition-colors w-24"><input type="text" id="disp_clip_date_${b.id}" class="min-date pointer-events-none" value="${todayFmt}" readonly><input type="date" id="clip_date_${b.id}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" value="${todayStr}" onchange="syncDate(this, 'disp_clip_date_${b.id}')"></div><div class="flex gap-4 mb-2"><div onclick="setClipAction(${b.id}, 'water')" class="txt-btn ${btnWaterClass}">WATER</div><div onclick="setClipAction(${b.id}, 'feed')" class="txt-btn ${btnFeedClass}">FEED</div></div>${actionUI}<div class="flex gap-4 justify-center"><div class="flex flex-col"><input type="number" id="clip_vol_${b.id}" class="min-input w-12" placeholder="Gal"></div><div class="flex flex-col"><input type="number" id="clip_time_${b.id}" class="min-input w-12" placeholder="Mins"></div></div></div></td><td class="clip-td pt-6"><div onclick="commitWork(${b.id})" class="cursor-pointer bg-slate-100 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 rounded px-2 py-1 text-[10px] font-bold text-center uppercase">LOG <i class="fa-solid fa-check ml-1"></i></div></td></tr>`;
+            });
+            table += `</tbody></table>`; container.innerHTML = table;
+        }
+
+        function setDashboardView(view) { currentDashboardView = view; renderDashboard(); }
+
+        function renderDashboard() {
+            const container = document.getElementById('batchContainer'); if(!container) return; container.innerHTML = ''; container.className = ''; 
+            let totalPlants = 0; const zoneCounts = {}; ZONES.forEach(z => zoneCounts[z.id] = 0); 
+            const activeBatches = batches.filter(b => b.status !== 'Complete');
+            activeBatches.forEach(b => { totalPlants += b.count; if(zoneCounts[b.zone] !== undefined) zoneCounts[b.zone] += b.count; });
+            document.getElementById('kpi_count').innerText = activeBatches.length; document.getElementById('kpi_plants').innerText = totalPlants;
+            const barContainer = document.getElementById('zone_stats_bars'); barContainer.innerHTML = '';
+            ZONES.forEach(z => { const current = zoneCounts[z.id]; const pct = (current / z.cap) * 100; const color = pct > 90 ? 'bg-red-500' : (pct > 50 ? 'bg-yellow-400' : 'bg-emerald-400'); const wrapper = document.createElement('div'); wrapper.className = "flex-1 flex flex-col gap-1 border-r border-slate-200 px-1 last:border-0"; wrapper.innerHTML = `<div class="flex justify-between text-[8px] font-bold text-slate-500"><span class="truncate" title="${z.name}">${z.name.split(' ')[0]}</span><span>${current}/${z.cap}</span></div><div class="h-3 bg-slate-100 rounded overflow-hidden relative border border-slate-200 w-full"><div class="h-full ${color} opacity-90" style="width: ${Math.min(pct, 100)}%"></div></div>`; barContainer.appendChild(wrapper); });
+            ['grid', 'list', 'facility'].forEach(v => { const btn = document.getElementById(`btn_view_${v}`); if(v === currentDashboardView) btn.classList.add('active'); else btn.classList.remove('active'); });
+            if (currentDashboardView === 'grid') { container.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"; renderGridView(container, activeBatches); } 
+            else if (currentDashboardView === 'list') { renderListView(container, activeBatches); } 
+            else if (currentDashboardView === 'facility') { renderFacilityView(container, activeBatches); }
+        }
+
+        function renderGridView(container, batchList) { batchList.forEach(b => { const report = calcBatchProgress(b); container.appendChild(createBatchCard(b, report)); }); }
+
+        function renderListView(container, batchList) {
+            let filtered = batchList; if(currentListFilter !== 'All') { filtered = batchList.filter(b => { const r = calcBatchProgress(b); return r.phase === currentListFilter; }); }
+            let html = `<div class="flex justify-between items-center mb-3 bg-white p-2 rounded border border-slate-200 shadow-sm"><div class="flex items-center gap-2"><span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Filter Stage:</span><select onchange="setListFilter(this.value)" class="std-input h-7 text-[10px] font-bold w-32"><option value="All" ${currentListFilter === 'All' ? 'selected' : ''}>All Stages</option><option value="Nursery" ${currentListFilter === 'Nursery' ? 'selected' : ''}>Nursery</option><option value="Veg" ${currentListFilter === 'Veg' ? 'selected' : ''}>Veg</option><option value="Flower" ${currentListFilter === 'Flower' ? 'selected' : ''}>Flower</option></select></div></div><div class="bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm"><table class="clip-table"><thead class="clip-thead"><tr><th class="clip-th w-[20%]">BATCH NAME</th><th class="clip-th w-[10%]">ZONE</th><th class="clip-th w-[8%] text-center">COUNT</th><th class="clip-th w-[8%] text-center">STAGE</th><th class="clip-th w-[15%]">POT INFO</th><th class="clip-th w-[25%] text-center">INPUTS</th><th class="clip-th w-[14%] text-left">ACTION</th></tr></thead><tbody>`;
+            if(filtered.length === 0) { html += `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">No batches match the current filter.</td></tr>`; }
+            filtered.forEach(b => { const r = calcBatchProgress(b); html += `<tr class="clip-tr group" onclick="openDetails(${b.id})"><td class="clip-td"><div class="font-black text-sm text-slate-800">${b.name}</div><div class="text-[9px] font-mono text-slate-300 mt-0.5 select-all">ID: ${b.id}</div></td><td class="clip-td pt-5"><span class="text-xs font-medium text-slate-600">${b.zone.replace('z_','')}</span></td><td class="clip-td pt-5 text-center"><div class="font-black text-xl text-blue-600">${b.count}</div></td><td class="clip-td pt-6 text-center"><span class="text-[11px] font-medium text-slate-500">${r.phase}</span></td><td class="clip-td pt-4"><div class="text-[10px] text-slate-500 font-medium">Start: ${formatDate(b.start)}</div><div class="italic text-[10px] text-slate-400 mt-0.5">2 Gal Pot</div></td><td class="clip-td pt-6 text-center text-slate-300 italic text-[10px]">(Read Only in Audit)</td><td class="clip-td pt-6"><div class="action-link">MANAGE <i class="fa-solid fa-cog text-slate-400 group-hover:text-indigo-600"></i></div></td></tr>`; });
+            html += `</tbody></table></div>`; container.innerHTML = html;
+        }
+
+        function renderFacilityView(container, batchList) {
+            container.className = "space-y-8"; ZONES.forEach(zone => {
+                const zoneBatches = batchList.filter(b => b.zone === zone.id); const currentCount = zoneBatches.reduce((sum, b) => sum + b.count, 0); const capPct = Math.min(100, (currentCount / zone.cap) * 100); let barColor = 'bg-emerald-400'; if(capPct > 50) barColor = 'bg-yellow-400'; if(capPct > 90) barColor = 'bg-red-500';
+                const section = document.createElement('div'); section.className = "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden";
+                let html = `<div class="bg-slate-50 p-4 border-b border-slate-100 flex justify-between items-center"><div><div class="font-black text-slate-700 text-sm uppercase tracking-wider">${zone.name}</div><div class="text-[10px] text-slate-400 mt-0.5 font-mono">ID: ${zone.id}</div></div><div class="w-48 text-right"><div class="text-[10px] font-bold text-slate-500 mb-1 uppercase">Capacity: ${currentCount} / ${zone.cap}</div><div class="h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width: ${capPct}%"></div></div></div></div><div class="p-4 bg-slate-50/50 min-h-[140px]">`;
+                if (zoneBatches.length === 0) { html += `<div class="h-full flex flex-col justify-center items-center text-slate-300 py-8 italic text-xs"><i class="fa-solid fa-wind text-2xl mb-2 opacity-50"></i>Zone Empty</div>`; } else { html += `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="zone_content_${zone.id}"></div>`; }
+                html += `</div>`; section.innerHTML = html; container.appendChild(section);
+                if(zoneBatches.length > 0) { const grid = section.querySelector(`#zone_content_${zone.id}`); zoneBatches.forEach(b => { const r = calcBatchProgress(b); grid.appendChild(createBatchCard(b, r)); }); }
+            });
+        }
+
+        function setListFilter(val) { currentListFilter = val; renderDashboard(); }
+        function updateDateByStage() { const stage = document.getElementById('new_stage').value; const dateInput = document.getElementById('new_date'); const today = new Date(); const wNur = parseInt(document.getElementById('new_ph_nur_w').value)||2; const wVeg = parseInt(document.getElementById('new_ph_veg_w').value)||4; let daysToSubtract = 0; if (stage === 'Veg') daysToSubtract = wNur * 7; else if (stage === 'Flower') daysToSubtract = (wNur + wVeg) * 7; const calculatedStart = new Date(today); calculatedStart.setDate(today.getDate() - daysToSubtract); dateInput.valueAsDate = calculatedStart; newBatchIntakeLogic('start'); }
+        function updateDefaults() { const source = document.getElementById('new_source').value; const nur = document.getElementById('new_ph_nur_w'); const veg = document.getElementById('new_ph_veg_w'); const flr = document.getElementById('new_ph_flr_w'); const dry = document.getElementById('new_ph_dry_w'); if (source === 'clone') { nur.value = 2; veg.value = 4; flr.value = 8; dry.value = 2; } else { nur.value = 4; veg.value = 4; flr.value = 8; dry.value = 2; } newBatchIntakeLogic('dur'); }
+        function getComposite(idW, idD) { const w = parseInt(document.getElementById(idW).value) || 0; const d = parseInt(document.getElementById(idD).value) || 0; return (w * 7) + d; }
+        function setComposite(idW, idD, totalDays) { const w = Math.floor(totalDays / 7); const d = Math.round(totalDays % 7); document.getElementById(idW).value = w; document.getElementById(idD).value = d; }
+        function newBatchIntakeLogic(triggerSource) { const startDateVal = document.getElementById('new_date').value; syncDate(document.getElementById('new_date'), 'disp_new_date'); if(!startDateVal) return; const start = new Date(startDateVal); start.setMinutes(start.getMinutes() + start.getTimezoneOffset()); const addDays = (d, days) => { const r = new Date(d); r.setDate(r.getDate() + days); return r; }; const diffDays = (d1, d2) => Math.round((d2 - d1) / (1000 * 60 * 60 * 24)); const toIso = (d) => d.toISOString().split('T')[0]; let dNur = getComposite('new_ph_nur_w', 'new_ph_nur_d'); let dVeg = getComposite('new_ph_veg_w', 'new_ph_veg_d'); let dFlr = getComposite('new_ph_flr_w', 'new_ph_flr_d'); let dDry = getComposite('new_ph_dry_w', 'new_ph_dry_d'); if (triggerSource === 'date_nur') { const end = new Date(document.getElementById('new_date_nur_end').value); end.setMinutes(end.getMinutes() + end.getTimezoneOffset()); dNur = Math.max(0, diffDays(start, end)); setComposite('new_ph_nur_w', 'new_ph_nur_d', dNur); } const endNur = addDays(start, dNur); if (triggerSource === 'date_veg') { const end = new Date(document.getElementById('new_date_veg_end').value); end.setMinutes(end.getMinutes() + end.getTimezoneOffset()); dVeg = Math.max(0, diffDays(endNur, end)); setComposite('new_ph_veg_w', 'new_ph_veg_d', dVeg); } const endVeg = addDays(endNur, dVeg); if (triggerSource === 'date_flr') { const end = new Date(document.getElementById('new_date_flr_end').value); end.setMinutes(end.getMinutes() + end.getTimezoneOffset()); dFlr = Math.max(0, diffDays(endVeg, end)); setComposite('new_ph_flr_w', 'new_ph_flr_d', dFlr); } const endFlr = addDays(endVeg, dFlr); if (triggerSource === 'date_dry') { const end = new Date(document.getElementById('new_date_dry_end').value); end.setMinutes(end.getMinutes() + end.getTimezoneOffset()); dDry = Math.max(0, diffDays(endFlr, end)); setComposite('new_ph_dry_w', 'new_ph_dry_d', dDry); } const endDry = addDays(endFlr, dDry); }
+        function manageBatchScheduleLogic(triggerSource) { const startDateVal = document.getElementById('det_date').value; syncDate(document.getElementById('det_date'), 'disp_det_date'); if(!startDateVal) return; const start = new Date(startDateVal); start.setMinutes(start.getMinutes() + start.getTimezoneOffset()); const addDays = (d, days) => { const r = new Date(d); r.setDate(r.getDate() + days); return r; }; const diffDays = (d1, d2) => Math.round((d2 - d1) / (1000 * 60 * 60 * 24)); const toIso = (d) => d.toISOString().split('T')[0]; let dNur = getComposite('det_ph_nur_w', 'det_ph_nur_d'); let dVeg = getComposite('det_ph_veg_w', 'det_ph_veg_d'); let dFlr = getComposite('det_ph_flr_w', 'det_ph_flr_d'); let dDry = getComposite('det_ph_dry_w', 'det_ph_dry_d'); if (triggerSource === 'date_nur') { const end = new Date(document.getElementById('det_date_nur_end').value); end.setMinutes(end.getMinutes() + end.getTimezoneOffset()); dNur = Math.max(0, diffDays(start, end)); setComposite('det_ph_nur_w', 'det_ph_nur_d', dNur); } const endNur = addDays(start, dNur); if (triggerSource === 'date_veg') { const end = new Date(document.getElementById('det_date_veg_end').value); end.setMinutes(end.getMinutes() + end.getTimezoneOffset()); dVeg = Math.max(0, diffDays(endNur, end)); setComposite('det_ph_veg_w', 'det_ph_veg_d', dVeg); } const endVeg = addDays(endNur, dVeg); if (triggerSource === 'date_flr') { const end = new Date(document.getElementById('det_date_flr_end').value); end.setMinutes(end.getMinutes() + end.getTimezoneOffset()); dFlr = Math.max(0, diffDays(endVeg, end)); setComposite('det_ph_flr_w', 'det_ph_flr_d', dFlr); } const endFlr = addDays(endVeg, dFlr); if (triggerSource === 'date_dry') { const end = new Date(document.getElementById('det_date_dry_end').value); end.setMinutes(end.getMinutes() + end.getTimezoneOffset()); dDry = Math.max(0, diffDays(endFlr, end)); setComposite('det_ph_dry_w', 'det_ph_dry_d', dDry); } const endDry = addDays(endFlr, dDry); document.getElementById('det_total_nur').innerText = dNur + ' Days'; document.getElementById('det_total_veg').innerText = dVeg + ' Days'; document.getElementById('det_total_flr').innerText = dFlr + ' Days'; document.getElementById('det_total_dry').innerText = dDry + ' Days'; if(triggerSource !== 'date_nur') { const el = document.getElementById('det_date_nur_end'); el.value = toIso(endNur); syncDate(el, 'disp_det_date_nur_end'); } if(triggerSource !== 'date_veg') { const el = document.getElementById('det_date_veg_end'); el.value = toIso(endVeg); syncDate(el, 'disp_det_date_veg_end'); } if(triggerSource !== 'date_flr') { const el = document.getElementById('det_date_flr_end'); el.value = toIso(endFlr); syncDate(el, 'disp_det_date_flr_end'); } if(triggerSource !== 'date_dry') { const el = document.getElementById('det_date_dry_end'); el.value = toIso(endDry); syncDate(el, 'disp_det_date_dry_end'); } }
+        function calculateCosts() { const waterMxnPerL = CONFIG.water_jug_mxn / 20; COSTS.waterPerL = waterMxnPerL / CONFIG.mxn_rate; const cCoco_L = (CONFIG.substrate.coco / 300) / CONFIG.mxn_rate; const cPerl_L = (CONFIG.substrate.perl / 100) / CONFIG.mxn_rate; const cHum_g  = (CONFIG.substrate.hum / 20000) / CONFIG.mxn_rate; COSTS.potCost = (5 * cCoco_L) + (2.5 * cPerl_L) + (300 * cHum_g); document.getElementById('calc_pot_cost').innerText = COSTS.potCost.toFixed(2); }
+        function saveBatch() { const name = document.getElementById('new_name').value; if(!name) return alert("Name required"); const source = document.getElementById('new_source').value; const schedule = { nur: getComposite('new_ph_nur_w', 'new_ph_nur_d') / 7, veg: getComposite('new_ph_veg_w', 'new_ph_veg_d') / 7, flr: getComposite('new_ph_flr_w', 'new_ph_flr_d') / 7, dry: (getComposite('new_ph_dry_w', 'new_ph_dry_d') / 7) / 2, cur: (getComposite('new_ph_dry_w', 'new_ph_dry_d') / 7) / 2 }; const batch = { id: Date.now(), name: name, start: document.getElementById('new_date').value, count: parseInt(document.getElementById('new_count').value), zone: document.getElementById('new_zone').value, seedCost: parseFloat(document.getElementById('new_cost').value)||0, schedule: schedule, history: [], status: 'Active', actionState: 'water', sourceType: source, generation: 1, parentBatchId: null }; batches.push(batch); saveData(); closeModal('batchModal'); renderDashboard(); }
+        function saveSettings() { CONFIG.mxn_rate = parseFloat(document.getElementById('cfg_mxn').value); CONFIG.water_jug_mxn = parseFloat(document.getElementById('cfg_jug').value); CONFIG.substrate.coco = parseFloat(document.getElementById('sub_coco').value); CONFIG.substrate.perl = parseFloat(document.getElementById('sub_perl').value); CONFIG.substrate.hum = parseFloat(document.getElementById('sub_hum').value); localStorage.setItem('rc_config', JSON.stringify(CONFIG)); calculateCosts(); renderRecipeTable(); }
+        function saveStats() { localStorage.setItem('rc_stats', JSON.stringify(STATS)); }
+        function calcBatchProgress(b) { const start = new Date(b.start); start.setMinutes(start.getMinutes() + start.getTimezoneOffset()); const today = new Date(); let dNur = b.schedule.nur * 7; let dVeg = b.schedule.veg * 7; const dFlr = b.schedule.flr * 7; const dDry = b.schedule.dry * 7; const dCur = b.schedule.cur * 7; const totalDays = dNur + dVeg + dFlr + dDry + dCur; const daysActive = Math.floor((today - start) / (1000 * 60 * 60 * 24)); let phase = "Nursery"; let phaseColor = "bar-nur"; let daysIntoPhase = daysActive; if (daysActive > dNur) { phase = "Veg"; phaseColor = "bar-veg"; daysIntoPhase = daysActive - dNur; } if (daysActive > (dNur + dVeg)) { phase = "Flower"; phaseColor = "bar-flr"; daysIntoPhase = daysActive - (dNur + dVeg); } if (daysActive > (dNur + dVeg + dFlr)) { phase = "Drying"; phaseColor = "bar-dry"; daysIntoPhase = daysActive - (dNur + dVeg + dFlr); } if (daysActive > (dNur + dVeg + dFlr + dDry)) { phase = "Curing"; phaseColor = "bar-cur"; daysIntoPhase = daysActive - (dNur + dVeg + dFlr + dDry); } if (daysActive > totalDays) { phase = "Ready"; phaseColor = "bar-rdy"; } let phaseDays = (phase === 'Nursery') ? dNur : (phase === 'Veg' ? dVeg : (phase === 'Flower' ? dFlr : (phase === 'Drying' ? dDry : dCur))); let pct = phaseDays > 0 ? (daysIntoPhase / phaseDays) * 100 : 100; if(pct > 100) pct = 100; if(pct < 0) pct = 0; let estCost = b.seedCost + (b.count * COSTS.potCost); b.history.forEach(h => { if (h.change && h.change.includes('$')) { const amount = parseFloat(h.change.replace(/[^0-9.-]+/g,"")); if (!isNaN(amount) && amount < 0) { estCost += Math.abs(amount); } } }); const harvestDate = new Date(start); harvestDate.setDate(start.getDate() + (dNur + dVeg + dFlr)); return { phase, phaseColor, pct, harvestDate, daysActive, estCost, totalDays }; }
+        function createBatchCard(b, r) { const div = document.createElement('div'); div.className = 'batch-card'; const zoneName = ZONES.find(z => z.id === b.zone)?.name || 'Unknown'; const daysRemaining = Math.max(0, r.totalDays - r.daysActive); const daysRemText = daysRemaining > 0 ? `${daysRemaining} Days Left` : 'READY'; const daysRemClass = daysRemaining < 7 ? 'text-red-500 animate-pulse' : 'text-slate-400'; const estRev = (b.count * 40 * 5); div.innerHTML = `<div class="card-header"><div><div class="text-[13px] font-black text-slate-700 uppercase truncate w-40" title="${b.name}">${b.name}</div><div class="text-[9px] text-slate-400 font-mono mt-0.5">ID: #${b.id} | Start: ${formatDate(b.start)}</div></div><div class="text-right"><div class="text-2xl font-black text-indigo-600 leading-none">${b.count}</div><div class="text-[8px] font-bold text-slate-400 uppercase">Plants</div></div></div><div class="card-body"><div class="flex justify-between items-center"><span class="badge-zone bg-slate-100 text-slate-600 border-slate-200"><i class="fa-solid fa-location-dot mr-1"></i> ${zoneName}</span><button onclick="openDetails(${b.id})" class="text-[9px] font-bold text-slate-400 hover:text-indigo-600 border border-slate-200 rounded px-2 py-0.5"><i class="fa-solid fa-cog"></i> Manage</button></div><div><div class="progress-container"><span class="uppercase text-slate-600">${r.phase}</span><span class="text-slate-400">${r.pct.toFixed(0)}%</span></div><div class="progress-bg"><div class="${r.phaseColor}" style="width: ${r.pct}%"></div></div><div class="flex justify-between items-end mt-1"><div class="text-[8px] ${daysRemClass} font-bold text-right">${daysRemText}</div><div class="text-[8px] text-slate-400 text-right">Realized: <span class="font-bold text-slate-600">$${r.estCost.toFixed(0)}</span></div></div></div></div><div class="card-footer"><div class="text-slate-500"><i class="fa-solid fa-scissors text-slate-400 mr-1"></i> <span class="font-bold">Harvest:</span> ${formatDate(r.harvestDate)}</div><div class="text-[9px] font-bold text-emerald-500">~$${estRev.toLocaleString()} Rev</div></div></div>`; return div; }
+        function renderGantt() { const container = document.getElementById('ganttContainer'); container.innerHTML = ''; const now = new Date(); const day = now.getDay(), diff = now.getDate() - day + (day == 0 ? -6 : 1); const startOfView = new Date(now.setDate(diff)); startOfView.setDate(startOfView.getDate() + (timeOffset * 7)); const WEEKS_TO_SHOW = 12; const activeBatches = batches.filter(b => b.status !== 'Complete'); let html = '<table class="gantt-table"><thead><tr><th class="gantt-header-cell bg-white z-30 left-0 border-r-2 shadow-sm">BATCH</th>'; for(let i=0; i<WEEKS_TO_SHOW; i++) { const d = new Date(startOfView); d.setDate(d.getDate() + (i*7)); html += `<th class="gantt-header-cell">${formatDate(d)}</th>`; } html += '</tr></thead><tbody>'; activeBatches.forEach(b => { html += `<tr class="gantt-row"><td class="gantt-label">${b.name}<br><span class="text-[9px] font-normal text-slate-400">${b.count} plts</span></td>`; const bStart = new Date(b.start); bStart.setMinutes(bStart.getMinutes() + bStart.getTimezoneOffset()); const dNur = new Date(bStart); dNur.setDate(dNur.getDate() + (b.schedule.nur*7)); const dVeg = new Date(dNur); dVeg.setDate(dVeg.getDate() + (b.schedule.veg*7)); const dFlr = new Date(dVeg); dFlr.setDate(dFlr.getDate() + (b.schedule.flr*7)); const dDry = new Date(dFlr); dDry.setDate(dDry.getDate() + (b.schedule.dry*7)); const dCur = new Date(dDry); dCur.setDate(dCur.getDate() + (b.schedule.cur*7)); for(let w=0; w<WEEKS_TO_SHOW; w++) { const cellStart = new Date(startOfView); cellStart.setDate(cellStart.getDate() + (w*7)); const cellEnd = new Date(cellStart); cellEnd.setDate(cellEnd.getDate() + 7); const check = (start, end) => (start < cellEnd && end > cellStart); let content = ''; if (check(bStart, dNur)) content = '<div class="g-block gb-nur"></div>'; else if (check(dNur, dVeg)) content = '<div class="g-block gb-veg"></div>'; else if (check(dVeg, dFlr)) content = '<div class="g-block gb-flr"></div>'; else if (check(dFlr, dDry)) content = '<div class="g-block gb-dry"></div>'; else if (check(dDry, dCur)) content = '<div class="g-block gb-cur"></div>'; html += `<td class="gantt-cell">${content}</td>`; } html += '</tr>'; }); html += '</tbody></table>'; container.innerHTML = html; }
+        function setClipAction(id, action) { const b = batches.find(bat => bat.id === id); if(b) { b.actionState = action; saveData(); renderClipboard(); } }
+        function commitWork(id) { const b = batches.find(bat => bat.id === id); if(!b) return; const dateInput = document.getElementById(`clip_date_${b.id}`).value; const dateVal = dateInput ? new Date(dateInput).toISOString() : new Date().toISOString(); const volGal = parseFloat(document.getElementById(`clip_vol_${b.id}`).value) || 0; const laborMins = parseFloat(document.getElementById(`clip_time_${b.id}`).value) || 0; if(volGal === 0 && laborMins === 0) return; const volLiters = volGal * 3.78541; const r = calcBatchProgress(b); let type = "Maint"; let cost = 0; if (b.actionState === 'water') { type = "Water"; cost = volLiters * COSTS.waterPerL; } else if (b.actionState === 'feed') { const recipeId = document.getElementById(`clip_recipe_${b.id}`).value; const recipe = CONFIG.recipes.find(r => r.id === recipeId); const recipeName = recipe ? recipe.name : 'Unknown Recipe'; type = `Feed (${recipeName})`; const costPerL = getRecipeCost(recipe); cost = volLiters * costPerL; } const logEntry = { date: dateVal, action: 'Work', note: type, metric: `${volGal}g / ${laborMins}m`, change: `-$${cost.toFixed(2)}` }; b.history.push(logEntry); saveData(); document.getElementById(`clip_vol_${b.id}`).value = ''; document.getElementById(`clip_time_${b.id}`).value = ''; const btn = event.currentTarget; const originalText = btn.innerHTML; btn.innerHTML = 'SAVED <i class="fa-solid fa-check text-emerald-500"></i>'; setTimeout(() => { btn.innerHTML = originalText; }, 1000); renderClipboard(); }
+        function toggleSplitUI() { const action = document.getElementById('split_action_select').value; const stageSelect = document.getElementById('split_stage_wrapper'); const btnText = document.getElementById('split_btn_text'); if (action === 'clone') { stageSelect.classList.add('hidden'); btnText.innerText = 'CONFIRM CLONE'; btnText.classList.remove('bg-blue-500', 'hover:bg-blue-600'); btnText.classList.add('bg-indigo-500', 'hover:bg-indigo-600'); } else { stageSelect.classList.remove('hidden'); btnText.innerText = 'CONFIRM MOVE'; btnText.classList.remove('bg-indigo-500', 'hover:bg-indigo-600'); btnText.classList.add('bg-blue-500', 'hover:bg-blue-600'); } }
+        function processSplit() { const id = parseInt(document.getElementById('det_id').value); const parentBatch = batches.find(b => b.id === id); const moveCount = parseInt(document.getElementById('split_amt').value); const targetZoneId = document.getElementById('split_zone_select').value; const actionType = document.getElementById('split_action_select').value; const targetStage = document.getElementById('split_stage_select').value; if (!parentBatch) return; if (!moveCount || moveCount <= 0) return alert("Enter a valid quantity to move."); if (!targetZoneId) return alert("Select a target zone."); const targetZoneName = ZONES.find(z => z.id === targetZoneId)?.name || targetZoneId; if (actionType === 'clone') { const newBatch = { id: Date.now(), name: parentBatch.name + " (Clone)", start: new Date().toISOString().split('T')[0], count: moveCount, zone: targetZoneId, seedCost: 0, schedule: { ...parentBatch.schedule, nur: 2, veg: 4 }, history: [], status: 'Active', actionState: 'water', sourceType: 'Clone', parentBatchId: parentBatch.id, generation: (parentBatch.generation || 1) + 1 }; newBatch.history.push({ date: new Date().toISOString(), action: 'Created', note: `Cloned from #${parentBatch.id}`, metric: `${moveCount} cuts`, change: '0' }); parentBatch.history.push({ date: new Date().toISOString(), action: 'Cuts Taken', note: `Took ${moveCount} clones`, metric: '-', change: '0' }); batches.push(newBatch); saveData(); closeModal('detailsModal'); renderDashboard(); alert(`Created ${moveCount} clones successfully.`); return; } if (moveCount >= parentBatch.count) return alert("Split count must be less than total batch count."); parentBatch.count -= moveCount; parentBatch.history.push({ date: new Date().toISOString(), action: 'Split Out', note: `Moved ${moveCount} plants to new batch in ${targetZoneName}`, metric: `-${moveCount}`, change: '0' }); const newBatch = { ...JSON.parse(JSON.stringify(parentBatch)), id: Date.now(), name: parentBatch.name + " (Split)", count: moveCount, zone: targetZoneId, history: [] }; if (targetStage === 'flip_flower') { const start = new Date(parentBatch.start); const now = new Date(); const ageDays = Math.floor((now - start) / (1000 * 60 * 60 * 24)); newBatch.schedule.nur = 0; newBatch.schedule.veg = ageDays / 7; newBatch.history.push({ date: new Date().toISOString(), action: 'Flip', note: 'Immediate Flip to Flower', metric: 'Stage Change', change: '0' }); } newBatch.history.push({ date: new Date().toISOString(), action: 'Created', note: `Split from #${parentBatch.id}`, metric: `${moveCount} plants`, change: '0' }); batches.push(newBatch); saveData(); closeModal('detailsModal'); renderDashboard(); alert(`Successfully split ${moveCount} plants to new batch.`); }
+        function updateBatch() { const id = parseInt(document.getElementById('det_id').value); const b = batches.find(bat => bat.id === id); if(b) { b.name = document.getElementById('det_name').value; b.start = document.getElementById('det_date').value; b.zone = document.getElementById('det_zone').value; b.count = parseInt(document.getElementById('det_count').value); b.schedule.nur = getComposite('det_ph_nur_w', 'det_ph_nur_d') / 7; b.schedule.veg = getComposite('det_ph_veg_w', 'det_ph_veg_d') / 7; b.schedule.flr = getComposite('det_ph_flr_w', 'det_ph_flr_d') / 7; const dDry = getComposite('det_ph_dry_w', 'det_ph_dry_d'); b.schedule.dry = (dDry / 7) / 2; b.schedule.cur = (dDry / 7) / 2; saveData(); closeModal('detailsModal'); renderDashboard(); } }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function shiftTime(weeks) { timeOffset += weeks; renderGantt(); }
+        function resetTime() { timeOffset = -2; renderGantt(); }
+        function deleteBatch(id) { if(confirm("Delete this batch?")) { batches = batches.filter(b => b.id !== id); saveData(); renderDashboard(); } }
+        function openDetails(id) { const b = batches.find(bat => bat.id === id); if(!b) return; document.getElementById('det_id').value = b.id; document.getElementById('det_id_display').innerText = b.id; document.getElementById('det_generation').innerText = b.generation ? `Gen ${b.generation}` : 'Gen 1'; document.getElementById('det_title_header').innerText = b.name; document.getElementById('det_name').value = b.name; document.getElementById('det_count').value = b.count; const dateInput = document.getElementById('det_date'); dateInput.value = b.start; syncDate(dateInput, 'disp_det_date'); document.getElementById('det_zone').value = b.zone; const zoneObj = ZONES.find(z => z.id === b.zone); document.getElementById('det_zone_cap').innerText = zoneObj ? zoneObj.cap : '??'; setComposite('det_ph_nur_w', 'det_ph_nur_d', b.schedule.nur * 7); setComposite('det_ph_veg_w', 'det_ph_veg_d', b.schedule.veg * 7); setComposite('det_ph_flr_w', 'det_ph_flr_d', b.schedule.flr * 7); setComposite('det_ph_dry_w', 'det_ph_dry_d', (b.schedule.dry + b.schedule.cur) * 7); const splitSel = document.getElementById('split_zone_select'); splitSel.innerHTML = ''; ZONES.forEach(z => { const opt = document.createElement('option'); opt.value = z.id; opt.innerText = z.name; if(z.id === b.zone) opt.disabled = true; splitSel.appendChild(opt); }); document.getElementById('split_action_select').value = 'move'; toggleSplitUI(); manageBatchScheduleLogic('init'); const tbody = document.getElementById('historyRows'); tbody.innerHTML = ''; if(b.history) { [...b.history].reverse().forEach((h, i) => { const originalIndex = b.history.length - 1 - i; tbody.innerHTML += renderHistoryRow(h, b.id, originalIndex); }); } openModal('detailsModal'); }
+        function renderHistoryRow(h, batchId, index) { let dateStr = formatDate(h.date, true); let costClass = "text-slate-400"; let costStr = h.change; if (h.change.includes('$')) { const amount = parseFloat(h.change.replace(/[^0-9.-]+/g,"")); if (amount < 0 || h.change.includes('-')) { costClass = "text-red-500 font-mono"; costStr = `($${Math.abs(amount).toFixed(2)})`; } else if (amount > 0) { costClass = "text-emerald-600 font-mono"; costStr = `+$${amount.toFixed(2)}`; } else { costStr = "-"; } } else { costStr = h.change; if(h.change.includes('-')) costClass = "text-red-500 font-bold"; if(h.change.includes('+')) costClass = "text-emerald-500 font-bold"; } let desc = h.note; let metric = h.metric || "-"; return `<tr class="hover:bg-slate-50 group"><td class="p-3 font-mono text-[10px] text-slate-500">${dateStr}</td><td class="p-3 font-bold text-slate-700">${h.action}</td><td class="p-3 text-slate-600">${desc}</td><td class="p-3 text-right font-mono text-slate-500">${metric}</td><td class="p-3 text-right ${costClass}">${costStr}</td><td class="p-3 text-center"><button onclick="deleteHistoryItem(${batchId}, ${index})" class="text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-trash"></i></button></td></tr>`; }
+        function deleteHistoryItem(batchId, index) { if(!confirm("Remove this log entry?")) return; const b = batches.find(bat => bat.id === batchId); if(b) { b.history.splice(index, 1); saveData(); openDetails(batchId); } }
+        function submitCull() { const id = parseInt(document.getElementById('det_id').value); const amt = parseInt(document.getElementById('cull_amt').value); if(!amt || amt <= 0) return alert("Enter valid amount"); const b = batches.find(bat => bat.id === id); if(b) { if(amt > b.count) return alert("Cannot cull more than exist!"); b.count -= amt; b.history.push({ date: new Date().toISOString(), action: 'Cull', note: 'Manual Loss', metric: `-${amt} plants`, change: '0' }); saveData(); openDetails(id); renderDashboard(); } }
+        function completeBatch() { const id = parseInt(document.getElementById('det_id').value); const yieldVal = parseFloat(document.getElementById('final_yield').value); if(!yieldVal) return alert("Enter dry weight"); const b = batches.find(bat => bat.id === id); if(b) { b.status = 'Complete'; b.actualYield = yieldVal; b.history.push({ date: new Date().toISOString(), action: 'Complete', note: 'Harvest Finished', metric: `${yieldVal}g`, change: '0' }); const rev = yieldVal * 5; STATS.totalRevenue += rev; saveStats(); document.getElementById('kpiRevenue').innerText = STATS.totalRevenue.toLocaleString(); saveData(); closeModal('detailsModal'); renderDashboard(); } }
+        
+        // Export functions for HTML buttons
+        window.switchView = switchView; window.openModal = openModal; window.closeModal = closeModal; window.saveBatch = saveBatch; window.saveSettings = saveSettings; window.openDetails = openDetails; window.submitCull = submitCull; window.completeBatch = completeBatch; window.deleteBatch = deleteBatch; window.shiftTime = shiftTime; window.resetTime = resetTime; window.updateDefaults = updateDefaults; window.updateDateByStage = updateDateByStage; window.updateBatch = updateBatch; window.manageBatchScheduleLogic = manageBatchScheduleLogic; window.commitWork = commitWork; window.setClipAction = setClipAction; window.deleteHistoryItem = deleteHistoryItem; window.processSplit = processSplit; window.toggleSplitUI = toggleSplitUI; window.newBatchIntakeLogic = newBatchIntakeLogic; window.syncDate = syncDate; window.setDashboardView = setDashboardView; window.setListFilter = setListFilter; window.toggleSelect = toggleSelect; window.toggleSelectAll = toggleSelectAll; window.distributeBulkAction = distributeBulkAction; window.clearSelection = clearSelection; window.setClipboardView = setClipboardView; window.exportData = exportData; window.triggerImport = triggerImport; window.importData = importData; window.requestDelete = requestDelete; window.confirmDelete = confirmDelete; window.undoLastAction = undoLastAction; window.addInventoryItem = addInventoryItem; window.deleteInventoryItem = deleteInventoryItem; window.renderInventoryTable = renderInventoryTable; window.addRecipe = saveRecipe; window.deleteRecipe = deleteRecipe; window.addIngredientToDraft = addIngredientToDraft; window.removeDraftIng = removeDraftIng; window.editRecipe = editRecipe; window.cancelRecipeEdit = cancelRecipeEdit; window.editInventoryItem = editInventoryItem; window.cancelInventoryEdit = cancelInventoryEdit; window.switchHQTab = switchHQTab; window.addZone = addZone; window.editZone = editZone; window.cancelZoneEdit = cancelZoneEdit; window.toggleZoneStatus = toggleZoneStatus; window.deleteZone = deleteZone;
+    </script>
+</body>
+</html>
