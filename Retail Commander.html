@@ -3,256 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retail Commander: v11.2 (Architect Expanded)</title>
+    <title>Retail Commander: v11.2 (Most Stable)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style type="text/tailwindcss">
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-        
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: #f8fafc; 
-        }
-
-        /* --- UTILITIES --- */
-        .std-input { 
-            @apply h-8 text-xs border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none transition-all bg-white text-slate-700 px-2; 
-        }
-        
-        select.std-input { 
-            background-color: #ffffff !important; 
-            color: #334155 !important; 
-            -webkit-appearance: menulist; 
-            appearance: menulist; 
-        }
-
-        .custom-scroll::-webkit-scrollbar { 
-            width: 6px; 
-            height: 6px; 
-        }
-        .custom-scroll::-webkit-scrollbar-track { 
-            background: transparent; 
-        }
-        .custom-scroll::-webkit-scrollbar-thumb { 
-            background: #cbd5e1; 
-            border-radius: 3px; 
-        }
-
-        /* --- MINIMAL INPUTS (CLIPBOARD) --- */
-        .min-input { 
-            @apply border-b border-slate-200 text-center text-sm font-bold text-slate-600 focus:border-indigo-500 focus:outline-none bg-transparent placeholder-slate-300 transition-colors; 
-        }
-        .min-date { 
-            @apply text-[10px] font-mono font-bold text-slate-500 text-center bg-transparent border-none p-0 w-full cursor-pointer; 
-        }
-
-        /* --- GHOST INPUT WRAPPERS --- */
-        .ghost-wrapper { 
-            @apply relative w-full; 
-        }
-        .ghost-display { 
-            @apply block w-full text-center border-none bg-transparent focus:ring-0 p-0 cursor-pointer hover:text-indigo-600 pointer-events-none text-slate-600 font-bold text-[10px]; 
-        }
-        .ghost-input { 
-            @apply absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10; 
-        }
-        .ghost-icon { 
-            @apply absolute right-0 top-0.5 text-[10px] text-slate-300 pointer-events-none; 
-        }
-
-        /* --- CARD STYLES --- */
-        .std-card { 
-            @apply bg-white rounded shadow-sm border border-slate-200 p-3; 
-        }
-        .batch-card { 
-            @apply bg-white rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col; 
-        }
-        
-        .action-card { 
-            @apply bg-white rounded-lg border border-slate-200 shadow-sm transition-all overflow-hidden flex flex-col relative; 
-        }
-        .action-card.selected { 
-            @apply ring-2 ring-indigo-500 border-indigo-500 bg-indigo-50/10; 
-        }
-        
-        .card-header { 
-            @apply bg-slate-50 p-3 border-b border-slate-100 flex justify-between items-start; 
-        }
-        .card-body { 
-            @apply p-3 flex-grow space-y-3; 
-        }
-        .card-footer { 
-            @apply p-2 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-[10px]; 
-        }
-
-        /* --- PROGRESS BARS --- */
-        .progress-container { 
-            @apply flex justify-between text-[11px] font-black mb-1; 
-        }
-        .progress-bg { 
-            @apply w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-1 border border-slate-50; 
-        }
-        
-        /* Phase Colors */
+        body {font-family: 'Inter', sans-serif; background-color: #f8fafc;}
+/* --- UTILITIES --- */
+        .std-input {@apply h-8 text-xs border border-slate-300 rounded focus:ring-2 focus:ring-indigo-500 outline-none transition-all bg-white text-slate-700 px-2;}
+        select.std-input {background-color: #ffffff !important; color: #334155 !important; -webkit-appearance: menulist; appearance:menulist;}
+        .custom-scroll::-webkit-scrollbar {width:6px; height: 6px;}
+        .custom-scroll::-webkit-scrollbar-track {background: transparent;}
+        .custom-scroll::-webkit-scrollbar-thumb {background: #cbd5e1; border-radius: 3px;}
+/* --- MINIMAL INPUTS (CLIPBOARD) --- */
+        .min-input {@apply border-b border-slate-200 text-center text-sm font-bold text-slate-600 focus:border-indigo-500 focus:outline-none bg-transparent placeholder-slate-300 transition-colors;}
+        .min-date{@apply text-[10px] font-mono font-bold text-slate-500 text-center bg-transparent border-none p-0 w-full cursor-pointer;}
+/* --- GHOST INPUT WRAPPERS --- */
+        .ghost-wrapper {@apply relative w-full;}
+        .ghost-display {@apply block w-full text-center border-none bg-transparent focus:ring-0 p-0 cursor-pointer hover:text-indigo-600 pointer-events-none text-slate-600 font-bold text-[10px];}
+        .ghost-input {@apply absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10;}
+        .ghost-icon {@apply absolute right-0 top-0.5 text-[10px] text-slate-300 pointer-events-none;}
+/* --- CARD STYLES --- */
+        .std-card {@apply bg-white rounded shadow-sm border border-slate-200 p-3;}
+        .batch-card {@apply bg-white rounded-lg border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col;}
+        .action-card {@apply bg-white rounded-lg border border-slate-200 shadow-sm transition-all overflow-hidden flex flex-col relative;}
+        .action-card.selected {@apply ring-2 ring-indigo-500 border-indigo-500 bg-indigo-50/10;}
+        .card-header {@apply bg-slate-50 p-3 border-b border-slate-100 flex justify-between items-start;}
+        .card-body {@apply p-3 flex-grow space-y-3;}
+        .card-footer {@apply p-2 bg-slate-50 border-t border-slate-100 flex justify-between items-center text-[10px];}
+/* --- PROGRESS BARS --- */
+        .progress-container {@apply flex justify-between text-[11px] font-black mb-1;}
+        .progress-bg {@apply w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-1 border border-slate-50;}
+/* Phase Colors */
         .bar-nur { @apply h-full bg-lime-400; } 
         .bar-veg { @apply h-full bg-blue-500; } 
         .bar-flr { @apply h-full bg-pink-500; } 
         .bar-dry { @apply h-full bg-orange-400; } 
         .bar-cur { @apply h-full bg-purple-500; } 
         .bar-rdy { @apply h-full bg-emerald-500 animate-pulse; }
-        
-        /* --- BADGES --- */
-        .badge-zone { 
-            @apply px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border; 
-        }
-        .badge-phase { 
-            @apply px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide border inline-block text-center min-w-[60px]; 
-        }
-        
-        /* --- GANTT CHART --- */
-        .gantt-table { 
-            border-collapse: separate; 
-            border-spacing: 0; 
-            width: max-content; 
-            min-width: 100%; 
-        }
-        .gantt-header-cell { 
-            @apply text-[9px] font-bold text-slate-400 text-center border-r border-b border-slate-200 h-8 w-12 min-w-[48px] bg-slate-50 sticky top-0 z-10 whitespace-nowrap overflow-hidden; 
-        }
-        .gantt-row { 
-            @apply border-b border-slate-100 h-8 hover:bg-slate-50 transition-colors; 
-        }
-        .gantt-label { 
-            @apply sticky left-0 bg-white z-30 border-r border-slate-200 px-3 py-1 w-48 min-w-[12rem] text-[11px] font-bold text-slate-700 shadow-sm; 
-        }
-        .gantt-cell { 
-            @apply h-8 w-12 min-w-[48px] p-0 relative border-r border-slate-50; 
-        } 
-        .g-block { 
-            @apply h-4 mt-2 w-full opacity-90 shadow-sm; 
-        } 
-        
+/* --- BADGES --- */
+        .badge-zone {@apply px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border;}
+        .badge-phase {@apply px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wide border inline-block text-center min-w-[60px];}
+/* --- GANTT CHART --- */
+        .gantt-table {border-collapse: separate;border-spacing: 0;width: max-content;min-width: 100%;}
+        .gantt-header-cell {@apply text-[9px] font-bold text-slate-400 text-center border-r border-b border-slate-200 h-8 w-12 min-w-[48px] bg-slate-50 sticky top-0 z-10 whitespace-nowrap overflow-hidden;}
+        .gantt-row {@apply border-b border-slate-100 h-8 hover:bg-slate-50 transition-colors;}
+        .gantt-label {@apply sticky left-0 bg-white z-30 border-r border-slate-200 px-3 py-1 w-48 min-w-[12rem] text-[11px] font-bold text-slate-700 shadow-sm;}
+        .gantt-cell {@apply h-8 w-12 min-w-[48px] p-0 relative border-r border-slate-50;} 
+        .g-block {@apply h-4 mt-2 w-full opacity-90 shadow-sm;}
         .gb-nur { @apply bg-lime-400; } 
         .gb-veg { @apply bg-blue-500; } 
         .gb-flr { @apply bg-pink-500; } 
         .gb-dry { @apply bg-orange-400; } 
         .gb-cur { @apply bg-purple-500; } 
         .gb-conflict { @apply bg-red-600 !important; }
-
-        /* --- TABLES --- */
-        .clip-table { 
-            @apply w-full border-collapse table-fixed; 
-        }
-        .clip-thead { 
-            @apply bg-white border-b-2 border-slate-100 sticky top-0 z-20; 
-        }
-        .clip-th { 
-            @apply text-left px-4 py-4 text-[10px] font-black text-slate-800 uppercase tracking-wide; 
-        }
-        .clip-tr { 
-            @apply bg-white border-b border-slate-50 transition-colors hover:bg-slate-50/80; 
-        }
-        .clip-td { 
-            @apply px-4 py-4 align-top; 
-        }
-        .check-cell { 
-            @apply w-10 text-center py-4 px-4 align-top; 
-        }
-        .chk-input { 
-            @apply w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600; 
-        }
-
-        /* --- INTERACTIVE BUTTONS --- */
-        .txt-btn { 
-            @apply text-[9px] font-black uppercase tracking-wider cursor-pointer transition-all px-2 py-1 rounded select-none; 
-        }
-        .txt-btn-active-water { 
-            @apply bg-blue-100 text-blue-600; 
-        }
-        .txt-btn-active-feed { 
-            @apply bg-pink-100 text-pink-600; 
-        }
-        .txt-btn-inactive { 
-            @apply text-slate-300 hover:text-slate-400; 
-        }
-
-        /* --- NAVIGATION TABS --- */
-        .nav-tab { 
-            @apply px-3 py-4 text-[10px] font-bold tracking-widest text-slate-400 hover:text-white transition-colors border-b-2 border-transparent whitespace-nowrap; 
-        }
-        .nav-tab.active { 
-            @apply text-white bg-slate-800 border-indigo-500; 
-        }
-
-        /* --- HQ TABS --- */
-        .hq-tab { 
-            @apply px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-indigo-600 border-b-2 border-transparent transition-colors; 
-        }
-        .hq-tab.active { 
-            @apply text-indigo-600 border-indigo-600 bg-white; 
-        }
-
-        .action-link { 
-            @apply text-[11px] font-bold text-slate-800 hover:text-indigo-600 flex items-center gap-1 cursor-pointer transition-colors select-none; 
-        }
-
-        /* --- MODAL COMPONENTS --- */
-        .modal-label { 
-            @apply block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5; 
-        }
-        .modal-input { 
-            @apply w-full border border-slate-200 rounded-md h-10 px-3 text-sm font-bold text-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all bg-white; 
-        }
-        .composite-input-group { 
-            @apply flex items-center border border-slate-200 rounded-md overflow-hidden h-10 bg-white; 
-        }
-        .comp-input { 
-            @apply w-1/2 h-full text-center text-sm font-bold text-slate-700 focus:bg-slate-50 outline-none border-r border-slate-100 last:border-0; 
-        }
-        
-        /* --- VIEW TOGGLES --- */
-        .view-toggle { 
-            @apply flex bg-slate-200 p-1 rounded-lg gap-1; 
-        }
-        .view-btn { 
-            @apply px-3 py-1.5 rounded-md text-[10px] font-bold text-slate-500 transition-all flex items-center gap-2 hover:bg-slate-50 hover:text-indigo-500; 
-        }
-        .view-btn.active { 
-            @apply bg-white text-indigo-600 shadow-sm pointer-events-none; 
-        }
-
-        /* --- BULK FOOTER --- */
-        .bulk-footer { 
-            @apply fixed bottom-0 left-0 right-0 bg-[#1e293b] text-white p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.2)] transform transition-transform duration-300 z-[60] flex justify-between items-center border-t border-slate-700; 
-        }
-        .bulk-footer.hidden-footer { 
-            @apply translate-y-full; 
-        }
-        .bulk-input { 
-            @apply bg-slate-800 border border-slate-600 rounded h-9 px-3 text-white text-center font-bold w-24 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none; 
-        }
-
+/* --- TABLES --- */
+        .clip-table {@apply w-full border-collapse table-fixed;}
+        .clip-thead {@apply bg-white border-b-2 border-slate-100 sticky top-0 z-20;}
+        .clip-th {@apply text-left px-4 py-4 text-[10px] font-black text-slate-800 uppercase tracking-wide;}
+        .clip-tr {@apply bg-white border-b border-slate-50 transition-colors hover:bg-slate-50/80;}
+        .clip-td { @apply px-4 py-4 align-top;}
+        .check-cell {@apply w-10 text-center py-4 px-4 align-top;}
+        .chk-input {@apply w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer accent-indigo-600;}
+/* --- INTERACTIVE BUTTONS --- */
+        .txt-btn {@apply text-[9px] font-black uppercase tracking-wider cursor-pointer transition-all px-2 py-1 rounded select-none;}
+        .txt-btn-active-water {@apply bg-blue-100 text-blue-600;}
+        .txt-btn-active-feed {@apply bg-pink-100 text-pink-600;}
+        .txt-btn-inactive {@apply text-slate-300 hover:text-slate-400;}
+/* --- NAVIGATION TABS --- */
+        .nav-tab {@apply px-3 py-4 text-[10px] font-bold tracking-widest text-slate-400 hover:text-white transition-colors border-b-2 border-transparent whitespace-nowrap;}
+        .nav-tab.active {@apply text-white bg-slate-800 border-indigo-500;}
+/* --- HQ TABS --- */
+        .hq-tab {@apply px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-indigo-600 border-b-2 border-transparent transition-colors;}
+        .hq-tab.active {@apply text-indigo-600 border-indigo-600 bg-white;}
+        .action-link {@apply text-[11px] font-bold text-slate-800 hover:text-indigo-600 flex items-center gap-1 cursor-pointer transition-colors select-none;}
+/* --- MODAL COMPONENTS --- */
+        .modal-label {@apply block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5;}
+        .modal-input {@apply w-full border border-slate-200 rounded-md h-10 px-3 text-sm font-bold text-slate-700 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-all bg-white;}
+        .composite-input-group {@apply flex items-center border border-slate-200 rounded-md overflow-hidden h-10 bg-white;}
+        .comp-input {@apply w-1/2 h-full text-center text-sm font-bold text-slate-700 focus:bg-slate-50 outline-none border-r border-slate-100 last:border-0;}
+/* --- VIEW TOGGLES --- */
+        .view-toggle {@apply flex bg-slate-200 p-1 rounded-lg gap-1;}
+        .view-btn {@apply px-3 py-1.5 rounded-md text-[10px] font-bold text-slate-500 transition-all flex items-center gap-2 hover:bg-slate-50 hover:text-indigo-500;}
+        .view-btn.active {@apply bg-white text-indigo-600 shadow-sm pointer-events-none;}
+/* --- BULK FOOTER --- */
+        .bulk-footer {@apply fixed bottom-0 left-0 right-0 bg-[#1e293b] text-white p-4 shadow-[0_-10px_40px_rgba(0,0,0,0.2)] transform transition-transform duration-300 z-[60] flex justify-between items-center border-t border-slate-700;}
+        .bulk-footer.hidden-footer { @apply translate-y-full;}
+        .bulk-input {@apply bg-slate-800 border border-slate-600 rounded h-9 px-3 text-white text-center font-bold w-24 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none;}
         /* --- TOAST NOTIFICATIONS --- */
-        .toast-container { 
-            @apply fixed bottom-20 left-1/2 -translate-x-1/2 z-[200] transition-all duration-300 opacity-0 pointer-events-none; 
-        }
-        .toast-container.active { 
-            @apply opacity-100 pointer-events-auto bottom-24; 
-        }
-        .toast { 
-            @apply bg-slate-800 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-4 border border-slate-700; 
-        }
+        .toast-container {@apply fixed bottom-20 left-1/2 -translate-x-1/2 z-[200] transition-all duration-300 opacity-0 pointer-events-none;}
+        .toast-container.active {@apply opacity-100 pointer-events-auto bottom-24;}
+        .toast {@apply bg-slate-800 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-4 border border-slate-700;}
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden font-sans text-xs">
-
     <!-- HEADER START -->
     <header class="bg-[#0f172a] text-white h-14 px-4 flex justify-between items-center shadow-lg z-50 shrink-0">
         <div class="flex items-center gap-4 h-full">
             <div class="flex flex-col justify-center mr-2">
                 <div class="text-emerald-400 font-black text-sm tracking-widest leading-none">RETAIL COMMANDER</div>
-                <div class="text-slate-500 text-[9px] font-mono mt-0.5">v11.2 (Architect Expanded)</div>
+                <div class="text-slate-500 text-[9px] font-mono mt-0.5">Retail Commander: v11.2 (Most Stable)</div>
             </div>
             
             <!-- NAVIGATION BAR -->
@@ -643,7 +493,7 @@
                 <button onclick="closeModal('batchModal')" class="text-slate-400 hover:text-red-500"><i class="fa-solid fa-times"></i></button>
             </div>
             <div class="p-6 space-y-4">
-                <div><label class="modal-label">Batch Name</label><input type="text" id="new_name" class="modal-input" placeholder="e.g. Run 42 - Gary Payton"></div>
+                <div><label class="modal-label">Batch Name</label><input type="text" id="new_name" class="modal-input" placeholder="e.g. Run 77 - Blueberry Muffin"></div>
                 <div class="grid grid-cols-2 gap-4">
                     <div><label class="modal-label">Source Type</label><select id="new_source" class="modal-input"><option value="clone">Clone (Cuts)</option><option value="seed">Seed</option></select></div>
                     <div><label class="modal-label">Start Date</label><div class="ghost-wrapper"><input type="text" id="disp_new_date" class="modal-input text-center pointer-events-none" readonly><input type="date" id="new_date" class="ghost-input" onchange="newBatchIntakeLogic('start')"><i class="fa-solid fa-calendar-days ghost-icon right-2 top-2"></i></div></div>
@@ -802,31 +652,26 @@
     </div>
 
     <script>
-        // --- 1. GLOBAL CONSTANTS & STATE ---
+// --- 1. GLOBAL CONSTANTS & STATE ---
         const PHASE_DEFAULTS = { 
             'Nursery': { laborHrs: 0.5, waterLiters: 0.1 }, 
             'Veg': { laborHrs: 2.0, waterLiters: 0.5 }, 
             'Flower': { laborHrs: 1.0, waterLiters: 1.5 }, 
             'Drying': { laborHrs: 2.0, waterLiters: 0 }, 
             'Curing': { laborHrs: 1.0, waterLiters: 0 } 
-        };
-        const UNITS = { 'lb': 453.592, 'kg': 1000, 'gal': 3785.41, 'L': 1000, 'g': 1, 'ml': 1 };
-        
-        // PERSISTENT ZONE DATA
+        };const UNITS = { 'lb': 453.592, 'kg': 1000, 'gal': 3785.41, 'L': 1000, 'g': 1, 'ml': 1 };
+// PERSISTENT ZONE DATA
         let ZONES = [ 
             { id: 'z_clone', name: 'Clone Tent (2x4)', cap: 50, type: 'Tent', dims: {l:2, w:4, h:6}, lights: 1, active: true }, 
             { id: 'z_mid', name: 'Mid Tent (2x6)', cap: 12, type: 'Tent', dims: {l:2, w:6, h:6}, lights: 2, active: true }, 
             { id: 'z_big', name: 'Big Tent (4x4)', cap: 25, type: 'Tent', dims: {l:4, w:4, h:7}, lights: 2, active: true }, 
             { id: 'z_dry', name: 'Drying Tent (4x2)', cap: 30, type: 'Tent', dims: {l:4, w:2, h:6}, lights: 0, active: true }, 
-            { id: 'z_jar', name: 'Curing Jars', cap: 999, type: 'Room', dims: {l:0, w:0, h:0}, lights: 0, active: true } 
-        ];
-        
+            { id: 'z_jar', name: 'Curing Jars', cap: 999, type: 'Room', dims: {l:0, w:0, h:0}, lights: 0, active: true }];
         let CONFIG = { 
             mxn_rate: 19.1, 
             water_jug_mxn: 15, 
             recipes: [], 
-            substrate: { coco: 900, perl: 600, hum: 400 } 
-        };
+            substrate: { coco: 900, perl: 600, hum: 400 }};
         
         let INVENTORY = []; 
         let STATS = { totalRevenue: 0 };
@@ -858,10 +703,8 @@
             if (typeof dateInput === 'string' && dateInput.includes('-') && dateInput.length >= 10) {
                 const parts = dateInput.split('T')[0].split('-');
                 d.setFullYear(parts[0], parts[1]-1, parts[2]);
-                d.setHours(12,0,0,0);
-            }
-            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        }
+                d.setHours(12,0,0,0);}
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });}
 
         function syncDate(input, displayId) {
             if (!input.value) return;
@@ -869,8 +712,7 @@
             d.setMinutes(d.getMinutes() + d.getTimezoneOffset());
             const fmt = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
             const disp = document.getElementById(displayId);
-            if(disp) disp.value = fmt;
-        }
+            if(disp) disp.value = fmt;}
 
         function init() {
             loadData(); 
@@ -897,8 +739,7 @@
             
             if(document.getElementById('new_date')) {
                 document.getElementById('new_date').valueAsDate = new Date();
-                newBatchIntakeLogic('start'); 
-            }
+                newBatchIntakeLogic('start');}
             if(document.getElementById('new_source')) document.getElementById('new_source').addEventListener('change', updateDefaults);
             
             switchView('dashboard'); // Default View
@@ -918,14 +759,12 @@
             if (storedInv) INVENTORY = JSON.parse(storedInv);
             
             const storedZones = localStorage.getItem('rc_zones'); 
-            if (storedZones) ZONES = JSON.parse(storedZones);
-        }
+            if (storedZones) ZONES = JSON.parse(storedZones);}
 
         function saveData() { 
             localStorage.setItem('rc_batches', JSON.stringify(batches)); 
             localStorage.setItem('rc_inventory', JSON.stringify(INVENTORY)); 
-            localStorage.setItem('rc_zones', JSON.stringify(ZONES));
-        }
+            localStorage.setItem('rc_zones', JSON.stringify(ZONES));}
         
         // --- MAIN NAVIGATION LOGIC ---
         function switchView(viewName) { 
@@ -934,13 +773,11 @@
             
             views.forEach(v => {
                 const el = document.getElementById(v);
-                if(el) { el.classList.add('hidden'); el.classList.remove('flex'); }
-            }); 
+                if(el) { el.classList.add('hidden'); el.classList.remove('flex'); }}); 
             
             btns.forEach(b => {
                 const el = document.getElementById(b);
-                if(el) el.classList.remove('active');
-            }); 
+                if(el) el.classList.remove('active');}); 
             
             let targetId = ''; let btnId = '';
 
@@ -957,10 +794,8 @@
 
             if (target) {
                 target.classList.remove('hidden');
-                if (viewName === 'timeline' || viewName === 'clipboard') target.classList.add('flex');
-            }
-            if (btn) btn.classList.add('active');
-        }
+                if (viewName === 'timeline' || viewName === 'clipboard') target.classList.add('flex');}
+            if (btn) btn.classList.add('active');}
 
         function switchHQTab(tab) {
             currentHQTab = tab;
@@ -968,16 +803,14 @@
                 const btn = document.getElementById(`tab_hq_${t}`);
                 const content = document.getElementById(`hq_content_${t}`);
                 if(btn) btn.classList.remove('active');
-                if(content) content.classList.add('hidden');
-            });
+                if(content) content.classList.add('hidden');});
             const targetBtn = document.getElementById(`tab_hq_${tab}`);
             const targetContent = document.getElementById(`hq_content_${tab}`);
             
             if(targetBtn) targetBtn.classList.add('active');
             if(targetContent) targetContent.classList.remove('hidden');
             
-            if(tab === 'fac') renderZoneConfigTable();
-        }
+            if(tab === 'fac') renderZoneConfigTable();}
 
         // --- ZONE MANAGER LOGIC (ARCHITECT) ---
         function addZone() {
@@ -998,8 +831,7 @@
                     ZONES[idx].cap = cap;
                     ZONES[idx].type = type;
                     ZONES[idx].lights = lights;
-                    ZONES[idx].dims = {l, w, h};
-                }
+                    ZONES[idx].dims = {l, w, h};}
             } else {
                 const newZone = {
                     id: 'z_' + Date.now(),
@@ -1008,10 +840,8 @@
                     type: type,
                     lights: lights,
                     dims: {l, w, h},
-                    active: true
-                };
-                ZONES.push(newZone);
-            }
+                    active: true};
+                ZONES.push(newZone);}
             
             saveData(); // Persist changes
             cancelZoneEdit();
@@ -1049,8 +879,7 @@
             document.getElementById('fac_add_btn').innerText = "ADD";
             document.getElementById('fac_add_btn').classList.add('bg-indigo-600', 'hover:bg-indigo-500');
             document.getElementById('fac_add_btn').classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
-            document.getElementById('fac_cancel_btn').classList.add('hidden');
-        }
+            document.getElementById('fac_cancel_btn').classList.add('hidden');}
 
         function toggleZoneStatus(id) {
             const idx = ZONES.findIndex(z => z.id === id);
@@ -1058,9 +887,7 @@
                 ZONES[idx].active = !ZONES[idx].active;
                 saveData();
                 renderZoneConfigTable();
-                populateZoneSelects();
-            }
-        }
+                populateZoneSelects();}}
 
         function deleteZone(id) {
             if(!confirm("Delete this zone? Active batches will remain linked but show ID.")) return;
@@ -1068,8 +895,7 @@
             if(editingZoneId === id) cancelZoneEdit();
             saveData();
             renderZoneConfigTable();
-            populateZoneSelects();
-        }
+            populateZoneSelects();}
 
         function renderZoneConfigTable() {
             const tbody = document.getElementById('facTableBody');
@@ -1078,8 +904,7 @@
             
             if(ZONES.length === 0) { 
                 tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">No zones in this facility. Add a room or tent to start.</td></tr>'; 
-                return; 
-            }
+                return;}
             
             ZONES.forEach(z => {
                 const dims = z.dims ? `${z.dims.l}x${z.dims.w}x${z.dims.h}` : '-';
@@ -1100,10 +925,7 @@
                             <button onclick="editZone('${z.id}')" class="text-slate-300 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-pencil"></i></button>
                             <button onclick="deleteZone('${z.id}')" class="text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash"></i></button>
                         </td>
-                    </tr>
-                `;
-            });
-        }
+                    </tr> `;});}
 
         function populateZoneSelects() {
             const populate = (id, filterActive = true) => { 
@@ -1117,15 +939,12 @@
                     const opt = document.createElement('option'); 
                     opt.value = z.id; 
                     opt.innerText = z.name; 
-                    sel.appendChild(opt); 
-                });
+                    sel.appendChild(opt);});
                 
-                if(currentVal) sel.value = currentVal;
-            };
+                if(currentVal) sel.value = currentVal;};
             populate('new_zone'); 
             populate('det_zone', false); 
-            populate('split_zone_select');
-        }
+            populate('split_zone_select');}
 
         // --- RECIPE CHEMIST LOGIC ---
         function populateIngredientSelect() {
@@ -1136,15 +955,12 @@
                 const opt = document.createElement('option');
                 opt.text = "No items in Inventory";
                 sel.appendChild(opt);
-                return;
-            }
+                return;}
             INVENTORY.forEach(item => {
                 const opt = document.createElement('option');
                 opt.value = item.id;
                 opt.text = item.name;
-                sel.appendChild(opt);
-            });
-        }
+                sel.appendChild(opt);});}
 
         function addIngredientToDraft() {
             const itemId = parseInt(document.getElementById('rec_ing_select').value);
@@ -1155,25 +971,20 @@
             if(!item) return;
             currentDraftRecipe.ingredients.push({ itemId, name: item.name, amount: amt, unit });
             renderDraftRecipe();
-            document.getElementById('rec_ing_amt').value = '';
-        }
+            document.getElementById('rec_ing_amt').value = '';}
 
         function renderDraftRecipe() {
             const tbody = document.getElementById('draftRecipeBody');
             tbody.innerHTML = '';
             if(currentDraftRecipe.ingredients.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="3" class="p-3 text-center text-slate-400 italic">No ingredients added.</td></tr>';
-                return;
-            }
+                return;}
             currentDraftRecipe.ingredients.forEach((ing, idx) => {
-                tbody.innerHTML += `<tr class="border-b border-slate-50 last:border-0"><td class="p-2 pl-3 text-slate-700">${ing.name}</td><td class="p-2 text-center text-slate-600 font-bold">${ing.amount} ${ing.unit}</td><td class="p-2 text-right pr-3"><button onclick="removeDraftIng(${idx})" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-times"></i></button></td></tr>`;
-            });
-        }
+                tbody.innerHTML += `<tr class="border-b border-slate-50 last:border-0"><td class="p-2 pl-3 text-slate-700">${ing.name}</td><td class="p-2 text-center text-slate-600 font-bold">${ing.amount} ${ing.unit}</td><td class="p-2 text-right pr-3"><button onclick="removeDraftIng(${idx})" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-times"></i></button></td></tr>`;});}
 
         function removeDraftIng(idx) { 
             currentDraftRecipe.ingredients.splice(idx, 1); 
-            renderDraftRecipe(); 
-        }
+            renderDraftRecipe();}
 
         function saveRecipe() {
             const name = document.getElementById('rec_name').value;
@@ -1184,11 +995,9 @@
                 if (idx !== -1) { CONFIG.recipes[idx].name = name; CONFIG.recipes[idx].ingredients = [...currentDraftRecipe.ingredients]; }
             } else {
                 const recipe = { id: 'rec_' + Date.now(), name: name, ingredients: [...currentDraftRecipe.ingredients] };
-                CONFIG.recipes.push(recipe);
-            }
+                CONFIG.recipes.push(recipe);}
             saveSettings(); 
-            cancelRecipeEdit();
-        }
+            cancelRecipeEdit();}
 
         function editRecipe(id) {
             const r = CONFIG.recipes.find(rec => rec.id === id);
@@ -1200,8 +1009,7 @@
             document.getElementById('rec_save_btn').innerText = "UPDATE";
             document.getElementById('rec_save_btn').classList.remove('bg-pink-500', 'hover:bg-pink-600');
             document.getElementById('rec_save_btn').classList.add('bg-indigo-600', 'hover:bg-indigo-500');
-            document.getElementById('rec_cancel_btn').classList.remove('hidden');
-        }
+            document.getElementById('rec_cancel_btn').classList.remove('hidden');}
 
         function cancelRecipeEdit() {
             editingRecipeId = null;
@@ -1211,15 +1019,13 @@
             document.getElementById('rec_save_btn').innerText = "SAVE";
             document.getElementById('rec_save_btn').classList.add('bg-pink-500', 'hover:bg-pink-600');
             document.getElementById('rec_save_btn').classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
-            document.getElementById('rec_cancel_btn').classList.add('hidden');
-        }
+            document.getElementById('rec_cancel_btn').classList.add('hidden');}
 
         function deleteRecipe(id) {
             if(!confirm("Delete this recipe?")) return;
             CONFIG.recipes = CONFIG.recipes.filter(r => r.id !== id);
             if(editingRecipeId === id) cancelRecipeEdit();
-            saveSettings();
-        }
+            saveSettings();}
 
         function getRecipeCost(recipe) {
             if (!recipe || !recipe.ingredients) return 0; 
@@ -1231,12 +1037,9 @@
                     const totalBaseUnitsInPack = item.size * invFactor;
                     const costPerBaseUnit = item.cost / totalBaseUnitsInPack;
                     const dosageCost = ing.amount * costPerBaseUnit;
-                    ingredientsCostPerGal += dosageCost;
-                }
-            });
+                    ingredientsCostPerGal += dosageCost;}});
             const waterCostPerGal = COSTS.waterPerL * 3.785;
-            return (ingredientsCostPerGal + waterCostPerGal) / 3.785;
-        }
+            return (ingredientsCostPerGal + waterCostPerGal) / 3.785;}
 
         function renderRecipeTable() {
             const tbody = document.getElementById('recipeTableBody');
@@ -1244,15 +1047,12 @@
             tbody.innerHTML = '';
             if(CONFIG.recipes.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">No recipes created.</td></tr>';
-                return;
-            }
+                return;}
             CONFIG.recipes.forEach(r => {
                 const costPerL = getRecipeCost(r);
                 const costPerGal = costPerL * 3.785;
                 const ingCount = r.ingredients ? r.ingredients.length : 0;
-                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="p-3 font-bold text-slate-700">${r.name}</td><td class="p-3 text-center text-slate-500">${ingCount} items</td><td class="p-3 text-right font-mono text-pink-600 font-bold">$${costPerGal.toFixed(2)}</td><td class="p-3 text-center flex justify-center gap-2"><button onclick="editRecipe('${r.id}')" class="text-slate-300 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-pencil"></i></button><button onclick="deleteRecipe('${r.id}')" class="text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash"></i></button></td></tr>`;
-            });
-        }
+                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="p-3 font-bold text-slate-700">${r.name}</td><td class="p-3 text-center text-slate-500">${ingCount} items</td><td class="p-3 text-right font-mono text-pink-600 font-bold">$${costPerGal.toFixed(2)}</td><td class="p-3 text-center flex justify-center gap-2"><button onclick="editRecipe('${r.id}')" class="text-slate-300 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-pencil"></i></button><button onclick="deleteRecipe('${r.id}')" class="text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash"></i></button></td></tr>`;});}
 
         // --- INVENTORY LOGIC ---
         function addInventoryItem() {
@@ -1266,10 +1066,8 @@
                 if(idx !== -1) { INVENTORY[idx].name = name; INVENTORY[idx].size = size; INVENTORY[idx].unit = unit; INVENTORY[idx].cost = cost; }
             } else {
                 const item = { id: Date.now(), name, size, unit, cost };
-                INVENTORY.push(item);
-            }
-            saveData(); renderInventoryTable(); populateIngredientSelect(); cancelInventoryEdit(); 
-        }
+                INVENTORY.push(item);}
+            saveData(); renderInventoryTable(); populateIngredientSelect(); cancelInventoryEdit();}
 
         function editInventoryItem(id) {
             const item = INVENTORY.find(i => i.id === id); if(!item) return;
@@ -1282,8 +1080,7 @@
             document.getElementById('inv_save_btn').innerText = "UPDATE ITEM";
             document.getElementById('inv_save_btn').classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
             document.getElementById('inv_save_btn').classList.add('bg-emerald-500', 'hover:bg-emerald-400');
-            document.getElementById('inv_cancel_btn').classList.remove('hidden');
-        }
+            document.getElementById('inv_cancel_btn').classList.remove('hidden');}
 
         function cancelInventoryEdit() {
             editingInventoryId = null;
@@ -1294,15 +1091,13 @@
             document.getElementById('inv_save_btn').innerText = "ADD ITEM";
             document.getElementById('inv_save_btn').classList.add('bg-indigo-600', 'hover:bg-indigo-500');
             document.getElementById('inv_save_btn').classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
-            document.getElementById('inv_cancel_btn').classList.add('hidden');
-        }
+            document.getElementById('inv_cancel_btn').classList.add('hidden');}
 
         function deleteInventoryItem(id) {
             if(!confirm("Remove item from inventory?")) return;
             INVENTORY = INVENTORY.filter(i => i.id !== id);
             if(editingInventoryId === id) cancelInventoryEdit();
-            saveData(); renderInventoryTable(); populateIngredientSelect();
-        }
+            saveData(); renderInventoryTable(); populateIngredientSelect();}
 
         function renderInventoryTable() {
             const tbody = document.getElementById('inventoryTableBody'); if(!tbody) return; tbody.innerHTML = '';
@@ -1311,9 +1106,7 @@
                 const factor = UNITS[item.unit] || 1;
                 const unitCost = item.cost / (item.size * factor);
                 const displayUnit = (item.unit === 'gal' || item.unit === 'L') ? 'ml' : 'g';
-                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="p-3 font-bold text-slate-700">${item.name}</td><td class="p-3 text-center text-slate-500">${item.size} ${item.unit}</td><td class="p-3 text-right font-mono text-slate-600">$${item.cost.toFixed(2)}</td><td class="p-3 text-right font-mono text-indigo-600 font-bold">$${unitCost.toFixed(4)} /${displayUnit}</td><td class="p-3 text-center flex justify-center gap-2"><button onclick="editInventoryItem(${item.id})" class="text-slate-300 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-pencil"></i></button><button onclick="deleteInventoryItem(${item.id})" class="text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash"></i></button></td></tr>`;
-            });
-        }
+                tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="p-3 font-bold text-slate-700">${item.name}</td><td class="p-3 text-center text-slate-500">${item.size} ${item.unit}</td><td class="p-3 text-right font-mono text-slate-600">$${item.cost.toFixed(2)}</td><td class="p-3 text-right font-mono text-indigo-600 font-bold">$${unitCost.toFixed(4)} /${displayUnit}</td><td class="p-3 text-center flex justify-center gap-2"><button onclick="editInventoryItem(${item.id})" class="text-slate-300 hover:text-indigo-500 transition-colors"><i class="fa-solid fa-pencil"></i></button><button onclick="deleteInventoryItem(${item.id})" class="text-slate-300 hover:text-red-500 transition-colors"><i class="fa-solid fa-trash"></i></button></td></tr>`;});}
 
         // --- DATA IMPORT/EXPORT ---
         function exportData() {
@@ -1321,8 +1114,7 @@
             const db = { batches, config: CONFIG, stats: STATS, inventory: INVENTORY, zones: ZONES, version: '11.2' };
             const blob = new Blob([JSON.stringify(db, null, 2)], {type: "application/json"});
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = `retail_commander_backup_${new Date().toISOString().split('T')[0]}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-        }
+            const a = document.createElement('a'); a.href = url; a.download = `retail_commander_backup_${new Date().toISOString().split('T')[0]}.json`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);}
 
         function triggerImport() { document.getElementById('importFile').click(); }
 
@@ -1344,25 +1136,20 @@
                         init(); // Refresh App
                     } else { alert("Invalid backup file structure."); }
                 } catch(err) { alert("Error parsing file: " + err.message); }
-                finally { input.value = ''; } 
-            };
-            reader.readAsText(file);
-        }
+                finally { input.value = ''; }};
+            reader.readAsText(file);}
 
         function requestDelete(id) {
             const b = batches.find(bat => bat.id === id); if(!b) return;
-            deleteTargetId = id; document.getElementById('del_target_name').innerText = b.name; document.getElementById('del_confirm_input').value = ''; openModal('deleteModal');
-        }
+            deleteTargetId = id; document.getElementById('del_target_name').innerText = b.name; document.getElementById('del_confirm_input').value = ''; openModal('deleteModal');}
 
         function confirmDelete() {
             const input = document.getElementById('del_confirm_input').value; const b = batches.find(bat => bat.id === deleteTargetId); if(!b) return;
-            if (input === b.name) { batches = batches.filter(bat => bat.id !== deleteTargetId); saveData(); closeModal('deleteModal'); closeModal('detailsModal'); renderDashboard(); } else { alert("Name does not match. Deletion cancelled."); }
-        }
+            if (input === b.name) { batches = batches.filter(bat => bat.id !== deleteTargetId); saveData(); closeModal('deleteModal'); closeModal('detailsModal'); renderDashboard(); } else { alert("Name does not match. Deletion cancelled."); }}
 
         function showToast(msg, undoCb) {
             const container = document.getElementById('toastContainer'); const msgEl = document.getElementById('toastMessage'); msgEl.innerText = msg; container.classList.add('active');
-            window.undoLastAction = () => { undoCb(); container.classList.remove('active'); }; setTimeout(() => { container.classList.remove('active'); }, 5000);
-        }
+            window.undoLastAction = () => { undoCb(); container.classList.remove('active'); }; setTimeout(() => { container.classList.remove('active'); }, 5000);}
 
         function undoLastAction() { const container = document.getElementById('toastContainer'); if(container) container.classList.remove('active'); }
 
@@ -1373,8 +1160,7 @@
         function updateBulkUI() {
             const footer = document.getElementById('bulkFooter'); document.getElementById('bulk_count').innerText = selectedBatchIds.size;
             document.querySelectorAll('.chk-input').forEach(chk => { const id = parseInt(chk.dataset.id); chk.checked = selectedBatchIds.has(id); });
-            if (selectedBatchIds.size > 0) footer.classList.remove('hidden-footer'); else footer.classList.add('hidden-footer');
-        }
+            if (selectedBatchIds.size > 0) footer.classList.remove('hidden-footer'); else footer.classList.add('hidden-footer');}
 
         function distributeBulkAction(type) {
             const totalVol = parseFloat(document.getElementById('bulk_vol').value) || 0; const totalTime = parseFloat(document.getElementById('bulk_time').value) || 0;
@@ -1387,19 +1173,16 @@
                 const batchVol = volPerPlant * b.count; const batchTime = timePerPlant * b.count; const volLiters = batchVol * 3.78541;
                 let cost = 0; let logNote = type === 'water' ? "Water" : "Feed (Bulk)";
                 if (type === 'water') { cost = volLiters * COSTS.waterPerL; } else { cost = volLiters * COSTS.waterPerL; }
-                b.history.push({ date: dateVal, action: 'Work', note: `${logNote}`, metric: `${batchVol.toFixed(1)}g / ${batchTime.toFixed(0)}m`, change: `-$${cost.toFixed(2)}` }); b.actionState = type; 
-            });
+                b.history.push({ date: dateVal, action: 'Work', note: `${logNote}`, metric: `${batchVol.toFixed(1)}g / ${batchTime.toFixed(0)}m`, change: `-$${cost.toFixed(2)}` }); b.actionState = type;});
             saveData(); clearSelection(); document.getElementById('bulk_vol').value = ''; document.getElementById('bulk_time').value = ''; renderClipboard();
-            showToast(`Logged ${type} for ${selectedBatches.length} batches.`, performUndo);
-        }
+            showToast(`Logged ${type} for ${selectedBatches.length} batches.`, performUndo);}
 
         function performUndo() { const previousState = undoStack.pop(); if(!previousState) return; previousState.forEach(oldBatch => { const idx = batches.findIndex(b => b.id === oldBatch.id); if(idx !== -1) batches[idx] = oldBatch; }); saveData(); renderClipboard(); alert("Undo successful."); }
 
         function setClipboardView(view) {
             currentClipboardView = view;
             ['grid', 'list', 'facility'].forEach(v => { const btn = document.getElementById(`btn_clip_${v}`); if(v === currentClipboardView) btn.classList.add('active'); else btn.classList.remove('active'); });
-            renderClipboard();
-        }
+            renderClipboard();}
 
         function renderClipboard() {
             const container = document.getElementById('clipboardList'); if(!container) return; container.innerHTML = '';
@@ -1407,8 +1190,7 @@
             if(currentClipboardView === 'list') { container.className = "flex-grow overflow-y-auto custom-scroll relative p-0"; renderClipboardList(container, activeBatches); } 
             else if (currentClipboardView === 'grid') { container.className = "flex-grow overflow-y-auto custom-scroll relative p-6 bg-slate-50/50 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 align-start content-start"; renderClipboardGrid(container, activeBatches); } 
             else if (currentClipboardView === 'facility') { container.className = "flex-grow overflow-y-auto custom-scroll relative p-6 bg-slate-50/50 space-y-8"; renderClipboardFacility(container, activeBatches); }
-            updateBulkUI();
-        }
+            updateBulkUI();}
 
         function createClipboardCard(b) {
             const r = calcBatchProgress(b); const isWater = b.actionState === 'water'; const btnWaterClass = isWater ? 'txt-btn-active-water' : 'txt-btn-inactive'; const btnFeedClass = !isWater ? 'txt-btn-active-feed' : 'txt-btn-inactive'; const isChecked = selectedBatchIds.has(b.id); const selectedClass = isChecked ? 'selected' : ''; const todayStr = new Date().toISOString().split('T')[0]; const todayFmt = formatDate(todayStr); const zoneName = ZONES.find(z => z.id === b.zone)?.name.split(' ')[0] || b.zone;
@@ -1416,8 +1198,7 @@
             else { let options = ''; CONFIG.recipes.forEach(rec => { options += `<option value="${rec.id}">${rec.name}</option>`; }); actionUI = `<div class="mb-2"><select id="clip_recipe_${b.id}" class="std-input w-full h-7 text-[10px] font-bold text-pink-600 text-center bg-pink-50 border-pink-200">${options}</select></div>`; }
             const div = document.createElement('div'); div.className = `action-card ${selectedClass}`;
             div.innerHTML = `<div class="card-header flex gap-3 items-start relative"><div class="pt-0.5 shrink-0"><input type="checkbox" class="chk-input" data-id="${b.id}" onclick="toggleSelect(${b.id})" ${isChecked ? 'checked' : ''}></div><div class="flex-grow min-w-0"><div class="text-[13px] font-black text-slate-700 uppercase truncate w-full" title="${b.name}">${b.name}</div><div class="text-[9px] text-slate-400 font-mono mt-0.5">ID: #${b.id}</div></div><div class="text-right shrink-0 pl-2"><div class="text-2xl font-black text-indigo-600 leading-none">${b.count}</div><div class="text-[8px] font-bold text-slate-400 uppercase">Plants</div></div><button onclick="openDetails(${b.id})" class="absolute right-0 top-0 p-2 text-slate-300 hover:text-indigo-600 transition-colors z-20"><i class="fa-solid fa-cog text-xs"></i></button></div><div class="card-body"><div class="flex justify-between items-center"><span class="badge-zone bg-slate-100 text-slate-600 border-slate-200"><i class="fa-solid fa-location-dot mr-1"></i> ${zoneName}</span><span class="text-[10px] font-bold uppercase text-slate-400">${r.phase}</span></div><div class="border-t border-slate-100 pt-2 mt-1"><div class="flex justify-center mb-2"><div class="relative w-32 group"><input type="text" id="disp_clip_date_${b.id}" class="min-date pointer-events-none text-xs" value="${todayFmt}" readonly><input type="date" id="clip_date_${b.id}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" value="${todayStr}" onchange="syncDate(this, 'disp_clip_date_${b.id}')"><i class="fa-solid fa-calendar-days absolute right-0 top-0.5 text-slate-300 pointer-events-none text-[10px] group-hover:text-indigo-500 transition-colors"></i></div></div><div class="flex justify-center gap-4 mb-3"><div onclick="setClipAction(${b.id}, 'water')" class="txt-btn ${btnWaterClass} border border-transparent hover:border-blue-100">WATER</div><div onclick="setClipAction(${b.id}, 'feed')" class="txt-btn ${btnFeedClass} border border-transparent hover:border-pink-100">FEED</div></div>${actionUI}<div class="flex gap-2"><input type="number" id="clip_vol_${b.id}" class="modal-input h-8 text-center text-xs" placeholder="Gal"><input type="number" id="clip_time_${b.id}" class="modal-input h-8 text-center text-xs" placeholder="Mins"></div></div></div><div class="p-2 bg-slate-50 border-t border-slate-100"><button onclick="commitWork(${b.id})" class="w-full bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 font-black py-1.5 rounded border border-slate-200 hover:border-indigo-200 text-[10px] transition-all shadow-sm uppercase tracking-wide flex justify-center items-center gap-2">Log Entry <i class="fa-solid fa-check"></i></button></div>`;
-            return div;
-        }
+            return div;}
 
         function renderClipboardGrid(container, batchList) { batchList.forEach(b => { container.appendChild(createClipboardCard(b)); }); }
 
@@ -1428,9 +1209,7 @@
                 let html = `<div class="bg-slate-50 p-4 border-b border-slate-100 flex justify-between items-center"><div><div class="font-black text-slate-700 text-sm uppercase tracking-wider">${zone.name}</div><div class="text-[10px] text-slate-400 mt-0.5 font-mono">ID: ${zone.id}</div></div><div class="w-48 text-right"><div class="text-[10px] font-bold text-slate-500 mb-1 uppercase">Capacity: ${currentCount} / ${zone.cap}</div><div class="h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width: ${capPct}%"></div></div></div></div><div class="p-4 bg-slate-50/50 min-h-[140px]">`;
                 if (zoneBatches.length === 0) { html += `<div class="h-full flex flex-col justify-center items-center text-slate-300 py-8 italic text-xs"><i class="fa-solid fa-wind text-2xl mb-2 opacity-50"></i>Zone Empty</div>`; } else { html += `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="clip_zone_content_${zone.id}"></div>`; }
                 html += `</div>`; section.innerHTML = html; container.appendChild(section);
-                if(zoneBatches.length > 0) { const grid = section.querySelector(`#clip_zone_content_${zone.id}`); zoneBatches.forEach(b => { grid.appendChild(createClipboardCard(b)); }); }
-            });
-        }
+                if(zoneBatches.length > 0) { const grid = section.querySelector(`#clip_zone_content_${zone.id}`); zoneBatches.forEach(b => { grid.appendChild(createClipboardCard(b)); }); }});}
 
         function renderClipboardList(container, batchList) {
             let table = `<table class="clip-table"><thead class="clip-thead"><tr><th class="w-10 text-center py-4"><input type="checkbox" class="chk-input" onclick="toggleSelectAll()"></th><th class="clip-th w-[20%]">BATCH NAME</th><th class="clip-th w-[10%]">ZONE</th><th class="clip-th w-[8%] text-center">COUNT</th><th class="clip-th w-[8%] text-center">STAGE</th><th class="clip-th w-[15%]">POT INFO</th><th class="clip-th w-[25%] text-center">LOG INPUTS</th><th class="clip-th w-[14%] text-left">ACTION</th></tr></thead><tbody>`;
@@ -1439,10 +1218,8 @@
                 const r = calcBatchProgress(b); const isWater = b.actionState === 'water'; const btnWaterClass = isWater ? 'txt-btn-active-water' : 'txt-btn-inactive'; const btnFeedClass = !isWater ? 'txt-btn-active-feed' : 'txt-btn-inactive'; const isChecked = selectedBatchIds.has(b.id) ? 'checked' : ''; const todayStr = new Date().toISOString().split('T')[0]; const todayFmt = formatDate(todayStr); const zoneName = ZONES.find(z => z.id === b.zone)?.name.split(' ')[0] || b.zone;
                 let actionUI = ''; if (isWater) { actionUI = `<div class="text-[9px] text-blue-400 font-bold uppercase text-center mb-1">Water Only</div>`; } 
                 else { let options = ''; CONFIG.recipes.forEach(rec => { options += `<option value="${rec.id}">${rec.name}</option>`; }); actionUI = `<div class="mb-1 px-4"><select id="clip_recipe_${b.id}" class="std-input w-full h-6 text-[9px] font-bold text-pink-600 text-center bg-pink-50 border-pink-200">${options}</select></div>`; }
-                table += `<tr class="clip-tr group"><td class="check-cell"><input type="checkbox" class="chk-input" data-id="${b.id}" onclick="toggleSelect(${b.id})" ${isChecked}></td><td class="clip-td"><div class="font-black text-sm text-slate-800">${b.name}</div><div class="text-[9px] font-mono text-slate-300 mt-0.5 select-all">ID: ${b.id}</div></td><td class="clip-td pt-5"><span class="text-xs font-medium text-slate-600">${zoneName.replace('z_','')}</span></td><td class="clip-td pt-5 text-center"><div class="font-black text-xl text-blue-600">${b.count}</div></td><td class="clip-td pt-6 text-center"><span class="text-[11px] font-medium text-slate-500">${r.phase}</span></td><td class="clip-td pt-4"><div class="text-[10px] text-slate-500 font-medium">Start: ${formatDate(b.start)}</div><div class="italic text-[10px] text-slate-400 mt-0.5">2 Gal Pot</div></td><td class="clip-td"><div class="flex flex-col items-center"><div class="mb-2 relative group-hover:text-indigo-500 text-slate-400 transition-colors w-24"><input type="text" id="disp_clip_date_${b.id}" class="min-date pointer-events-none" value="${todayFmt}" readonly><input type="date" id="clip_date_${b.id}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" value="${todayStr}" onchange="syncDate(this, 'disp_clip_date_${b.id}')"></div><div class="flex gap-4 mb-2"><div onclick="setClipAction(${b.id}, 'water')" class="txt-btn ${btnWaterClass}">WATER</div><div onclick="setClipAction(${b.id}, 'feed')" class="txt-btn ${btnFeedClass}">FEED</div></div>${actionUI}<div class="flex gap-4 justify-center"><div class="flex flex-col"><input type="number" id="clip_vol_${b.id}" class="min-input w-12" placeholder="Gal"></div><div class="flex flex-col"><input type="number" id="clip_time_${b.id}" class="min-input w-12" placeholder="Mins"></div></div></div></td><td class="clip-td pt-6"><div onclick="commitWork(${b.id})" class="cursor-pointer bg-slate-100 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 rounded px-2 py-1 text-[10px] font-bold text-center uppercase">LOG <i class="fa-solid fa-check ml-1"></i></div></td></tr>`;
-            });
-            table += `</tbody></table>`; container.innerHTML = table;
-        }
+                table += `<tr class="clip-tr group"><td class="check-cell"><input type="checkbox" class="chk-input" data-id="${b.id}" onclick="toggleSelect(${b.id})" ${isChecked}></td><td class="clip-td"><div class="font-black text-sm text-slate-800">${b.name}</div><div class="text-[9px] font-mono text-slate-300 mt-0.5 select-all">ID: ${b.id}</div></td><td class="clip-td pt-5"><span class="text-xs font-medium text-slate-600">${zoneName.replace('z_','')}</span></td><td class="clip-td pt-5 text-center"><div class="font-black text-xl text-blue-600">${b.count}</div></td><td class="clip-td pt-6 text-center"><span class="text-[11px] font-medium text-slate-500">${r.phase}</span></td><td class="clip-td pt-4"><div class="text-[10px] text-slate-500 font-medium">Start: ${formatDate(b.start)}</div><div class="italic text-[10px] text-slate-400 mt-0.5">2 Gal Pot</div></td><td class="clip-td"><div class="flex flex-col items-center"><div class="mb-2 relative group-hover:text-indigo-500 text-slate-400 transition-colors w-24"><input type="text" id="disp_clip_date_${b.id}" class="min-date pointer-events-none" value="${todayFmt}" readonly><input type="date" id="clip_date_${b.id}" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" value="${todayStr}" onchange="syncDate(this, 'disp_clip_date_${b.id}')"></div><div class="flex gap-4 mb-2"><div onclick="setClipAction(${b.id}, 'water')" class="txt-btn ${btnWaterClass}">WATER</div><div onclick="setClipAction(${b.id}, 'feed')" class="txt-btn ${btnFeedClass}">FEED</div></div>${actionUI}<div class="flex gap-4 justify-center"><div class="flex flex-col"><input type="number" id="clip_vol_${b.id}" class="min-input w-12" placeholder="Gal"></div><div class="flex flex-col"><input type="number" id="clip_time_${b.id}" class="min-input w-12" placeholder="Mins"></div></div></div></td><td class="clip-td pt-6"><div onclick="commitWork(${b.id})" class="cursor-pointer bg-slate-100 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 border border-slate-200 rounded px-2 py-1 text-[10px] font-bold text-center uppercase">LOG <i class="fa-solid fa-check ml-1"></i></div></td></tr>`;});
+            table += `</tbody></table>`; container.innerHTML = table;}
 
         function setDashboardView(view) { currentDashboardView = view; renderDashboard(); }
 
@@ -1457,8 +1234,7 @@
             ['grid', 'list', 'facility'].forEach(v => { const btn = document.getElementById(`btn_view_${v}`); if(v === currentDashboardView) btn.classList.add('active'); else btn.classList.remove('active'); });
             if (currentDashboardView === 'grid') { container.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"; renderGridView(container, activeBatches); } 
             else if (currentDashboardView === 'list') { renderListView(container, activeBatches); } 
-            else if (currentDashboardView === 'facility') { renderFacilityView(container, activeBatches); }
-        }
+            else if (currentDashboardView === 'facility') { renderFacilityView(container, activeBatches); }}
 
         function renderGridView(container, batchList) { batchList.forEach(b => { const report = calcBatchProgress(b); container.appendChild(createBatchCard(b, report)); }); }
 
@@ -1467,8 +1243,7 @@
             let html = `<div class="flex justify-between items-center mb-3 bg-white p-2 rounded border border-slate-200 shadow-sm"><div class="flex items-center gap-2"><span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Filter Stage:</span><select onchange="setListFilter(this.value)" class="std-input h-7 text-[10px] font-bold w-32"><option value="All" ${currentListFilter === 'All' ? 'selected' : ''}>All Stages</option><option value="Nursery" ${currentListFilter === 'Nursery' ? 'selected' : ''}>Nursery</option><option value="Veg" ${currentListFilter === 'Veg' ? 'selected' : ''}>Veg</option><option value="Flower" ${currentListFilter === 'Flower' ? 'selected' : ''}>Flower</option></select></div></div><div class="bg-white rounded-lg border border-slate-200 overflow-hidden shadow-sm"><table class="clip-table"><thead class="clip-thead"><tr><th class="clip-th w-[20%]">BATCH NAME</th><th class="clip-th w-[10%]">ZONE</th><th class="clip-th w-[8%] text-center">COUNT</th><th class="clip-th w-[8%] text-center">STAGE</th><th class="clip-th w-[15%]">POT INFO</th><th class="clip-th w-[25%] text-center">INPUTS</th><th class="clip-th w-[14%] text-left">ACTION</th></tr></thead><tbody>`;
             if(filtered.length === 0) { html += `<tr><td colspan="7" class="p-8 text-center text-slate-400 italic">No batches match the current filter.</td></tr>`; }
             filtered.forEach(b => { const r = calcBatchProgress(b); html += `<tr class="clip-tr group" onclick="openDetails(${b.id})"><td class="clip-td"><div class="font-black text-sm text-slate-800">${b.name}</div><div class="text-[9px] font-mono text-slate-300 mt-0.5 select-all">ID: ${b.id}</div></td><td class="clip-td pt-5"><span class="text-xs font-medium text-slate-600">${b.zone.replace('z_','')}</span></td><td class="clip-td pt-5 text-center"><div class="font-black text-xl text-blue-600">${b.count}</div></td><td class="clip-td pt-6 text-center"><span class="text-[11px] font-medium text-slate-500">${r.phase}</span></td><td class="clip-td pt-4"><div class="text-[10px] text-slate-500 font-medium">Start: ${formatDate(b.start)}</div><div class="italic text-[10px] text-slate-400 mt-0.5">2 Gal Pot</div></td><td class="clip-td pt-6 text-center text-slate-300 italic text-[10px]">(Read Only in Audit)</td><td class="clip-td pt-6"><div class="action-link">MANAGE <i class="fa-solid fa-cog text-slate-400 group-hover:text-indigo-600"></i></div></td></tr>`; });
-            html += `</tbody></table></div>`; container.innerHTML = html;
-        }
+            html += `</tbody></table></div>`; container.innerHTML = html;}
 
         function renderFacilityView(container, batchList) {
             container.className = "space-y-8"; ZONES.forEach(zone => {
@@ -1477,9 +1252,7 @@
                 let html = `<div class="bg-slate-50 p-4 border-b border-slate-100 flex justify-between items-center"><div><div class="font-black text-slate-700 text-sm uppercase tracking-wider">${zone.name}</div><div class="text-[10px] text-slate-400 mt-0.5 font-mono">ID: ${zone.id}</div></div><div class="w-48 text-right"><div class="text-[10px] font-bold text-slate-500 mb-1 uppercase">Capacity: ${currentCount} / ${zone.cap}</div><div class="h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width: ${capPct}%"></div></div></div></div><div class="p-4 bg-slate-50/50 min-h-[140px]">`;
                 if (zoneBatches.length === 0) { html += `<div class="h-full flex flex-col justify-center items-center text-slate-300 py-8 italic text-xs"><i class="fa-solid fa-wind text-2xl mb-2 opacity-50"></i>Zone Empty</div>`; } else { html += `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="zone_content_${zone.id}"></div>`; }
                 html += `</div>`; section.innerHTML = html; container.appendChild(section);
-                if(zoneBatches.length > 0) { const grid = section.querySelector(`#zone_content_${zone.id}`); zoneBatches.forEach(b => { const r = calcBatchProgress(b); grid.appendChild(createBatchCard(b, r)); }); }
-            });
-        }
+                if(zoneBatches.length > 0) { const grid = section.querySelector(`#zone_content_${zone.id}`); zoneBatches.forEach(b => { const r = calcBatchProgress(b); grid.appendChild(createBatchCard(b, r)); }); }});}
 
         function setListFilter(val) { currentListFilter = val; renderDashboard(); }
         function updateDateByStage() { const stage = document.getElementById('new_stage').value; const dateInput = document.getElementById('new_date'); const today = new Date(); const wNur = parseInt(document.getElementById('new_ph_nur_w').value)||2; const wVeg = parseInt(document.getElementById('new_ph_veg_w').value)||4; let daysToSubtract = 0; if (stage === 'Veg') daysToSubtract = wNur * 7; else if (stage === 'Flower') daysToSubtract = (wNur + wVeg) * 7; const calculatedStart = new Date(today); calculatedStart.setDate(today.getDate() - daysToSubtract); dateInput.valueAsDate = calculatedStart; newBatchIntakeLogic('start'); }
